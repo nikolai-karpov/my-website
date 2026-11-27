@@ -37,6 +37,7 @@
     "precommit": "lint-staged",
     "check:responsive": "node scripts/check-overflow.mjs",
     "check:navigator": "node scripts/check-public-navigator.mjs",
+    "resume:pdf": "node scripts/build-resume-pdf.mjs",
     "bundle:sync": "python3 scripts/sync-career-bundle.py",
     "bundle:check": "python3 scripts/sync-career-bundle.py --check",
     "bundle:verify": "python3 scripts/sync-career-bundle.py --verify",

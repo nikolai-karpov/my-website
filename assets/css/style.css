@@ -614,6 +614,10 @@ img { max-width: 100%; height: auto; display: block; }
 
 .career-bundle__details {
   max-inline-size: 65ch;
+  margin-block: 0.15rem 0.65rem;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.35;
   color: var(--text-muted);
 }
 
