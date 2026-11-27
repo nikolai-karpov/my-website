@@ -50,10 +50,14 @@ class BundleTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / "site"
         self.source = Path(self.temporary.name) / "sources"
-        for page, prefix in bundle.PAGES:
+        for page, prefix, resume_href in bundle.PAGES:
             target = self.root / page
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text("<!doctype html><html><body>\n" + bundle.render_block(None, prefix) + "\n</body></html>\n")
+            target.write_text(
+                "<!doctype html><html><body>\n"
+                + bundle.render_block(None, prefix, resume_href)
+                + "\n</body></html>\n"
+            )
         for index, (relative, _) in enumerate(bundle.FILES):
             target = self.source / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -80,10 +84,12 @@ class BundleTests(unittest.TestCase):
                 self.assertEqual(z.read(name), (self.source / relative).read_bytes())
         self.assertEqual(info['bytes'], len(archive))
         self.assertNotIn(str(self.source), json.dumps(info))
-        for page, prefix in bundle.PAGES:
+        for page, prefix, resume_href in bundle.PAGES:
             html = (self.root / page).read_text()
             self.assertIn(f'href="{prefix}downloads/{bundle.ARCHIVE}?v=', html)
             self.assertIn(' download=', html)
+            self.assertIn(f'href="{resume_href}"', html)
+            self.assertIn("Смотреть резюме онлайн", html)
 
     def test_noop_and_mtime_only_change_do_not_rewrite(self):
         self.sync()

@@ -20,7 +20,10 @@ FILES = (
     ("Руководитель_направления_AI-решений.pdf", "Nikolai_Karpov_Resume.pdf"),
     ("Портфолио/dist/Николай_Карпов_AI_портфолио.pdf", "Nikolai_Karpov_Portfolio.pdf"),
 )
-PAGES = (("index.html", ""), ("site-pages/contacts.html", "../"))
+PAGES = (
+    ("index.html", "", "site-pages/resume.html"),
+    ("site-pages/contacts.html", "../", "resume.html"),
+)
 MARKER = re.compile(
     r"(?P<indent>^[ \t]*)<!-- career-bundle:start -->.*?<!-- career-bundle:end -->",
     re.MULTILINE | re.DOTALL,
@@ -35,7 +38,12 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def render_block(info=None, prefix=""):
+def render_block(info=None, prefix="", resume_href="site-pages/resume.html"):
+    online = (
+        f'  <a class="btn btn--gradient career-bundle__link career-bundle__online" '
+        f'href="{escape(resume_href, quote=True)}" '
+        f'aria-label="Смотреть резюме онлайн">Смотреть резюме онлайн</a>'
+    )
     if info:
         size = f"{info['bytes'] / (1024 * 1024):.1f}".replace(".", ",")
         detail = f"Два PDF одним архивом: резюме и портфолио. ZIP, {size} МБ."
@@ -47,12 +55,20 @@ def render_block(info=None, prefix=""):
         href = "mailto:i@nikolai-karpov.ru?subject=Resume%20and%20portfolio"
         attributes = ""
         label = "Запросить комплект"
+    download = (
+        f'  <a class="btn btn--ghost career-bundle__link career-bundle__download" '
+        f'href="{escape(href, quote=True)}"{attributes} '
+        f'aria-describedby="career-bundle-details">{label}</a>'
+    )
     return "\n".join((
         "<!-- career-bundle:start -->",
         '<div class="career-bundle">',
         '  <p class="career-bundle__title"><strong>Резюме и портфолио</strong></p>',
         f'  <p class="career-bundle__details" id="career-bundle-details">{detail}</p>',
-        f'  <a class="btn btn--ghost career-bundle__link" href="{escape(href, quote=True)}"{attributes} aria-describedby="career-bundle-details">{label}</a>',
+        '  <div class="career-bundle__actions">',
+        online,
+        download,
+        "  </div>",
         "</div>",
         "<!-- career-bundle:end -->",
     ))
@@ -60,14 +76,17 @@ def render_block(info=None, prefix=""):
 
 def page_updates(root, info):
     updates = []
-    for name, prefix in PAGES:
+    for name, prefix, resume_href in PAGES:
         path = root / name
         content = path.read_text(encoding="utf-8")
         matches = list(MARKER.finditer(content))
         if len(matches) != 1:
             raise BundleError(f"Expected one career-bundle block in {name}")
         match = matches[0]
-        replacement = "\n".join(match['indent'] + line for line in render_block(info, prefix).splitlines())
+        replacement = "\n".join(
+            match["indent"] + line
+            for line in render_block(info, prefix, resume_href).splitlines()
+        )
         updated = content[:match.start()] + replacement + content[match.end():]
         if updated != content:
             updates.append((path, updated.encode("utf-8")))
@@ -143,8 +162,17 @@ def sync(source, root=ROOT, check=False):
     except (BundleError, ValueError, OSError, BadZipFile):
         current = None
     if current and current["files"] == metadata:
-        print("Career bundle unchanged; archive and pages left untouched.")
-        return "unchanged"
+        updates = page_updates(root, current)
+        if not updates:
+            print("Career bundle unchanged; archive and pages left untouched.")
+            return "unchanged"
+        if check:
+            raise BundleError("Career bundle pages are stale; run npm run bundle:sync")
+        for path, data in updates:
+            atomic_write(path, data)
+        verify(root)
+        print("Career bundle pages refreshed; archive left untouched.")
+        return "pages-refreshed"
     if check:
         raise BundleError("Career bundle missing, stale or damaged; run npm run bundle:sync")
     buffer = BytesIO()
