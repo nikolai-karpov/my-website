@@ -143,3 +143,17 @@ test('16 workspace update validates before replacing the snapshot and releases t
     assert.equal(loadData(root).items[0].status,'brief');
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+test('17 checkpoint validates metadata and warns when a source cannot be read as a file',()=>{
+  const d=fixture();
+  const checkpoint={id:'SESSION-PATH',goal:'Synthetic',updated_at:'2026-12-02T10:00:00Z',next_action:'Review',assignments:{editor:'writer'},write_sets:{editor:['drafts/POST-001.md']},versions:{editorial:'0'.repeat(64),'missing.md':'0'.repeat(64)},completed:[],blockers:[],active_items:[]};
+  d.sessions=[checkpoint];
+  assert.deepEqual(validate(d).errors,[]);
+  assert.equal(context(d).warnings.filter(w=>w.startsWith('Source version changed/unavailable')).length,2);
+  checkpoint.versions={'../outside.json':'0'.repeat(64),editorial:'not-a-sha256'};
+  checkpoint.assignments.editor=false;
+  checkpoint.write_sets.editor='drafts/POST-001.md';
+  const errors=validate(d).errors.join('\n');
+  assert.match(errors,/assignments must map/);
+  assert.match(errors,/write_sets.editor: expected array/);
+  assert.match(errors,/versions must map/);
+});

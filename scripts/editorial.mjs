@@ -73,6 +73,8 @@ export function contentHash(item, data) {
   return sha(stable({title: item.title, channel: item.channel, draft: item.draft, claims: item.claims, facts, sources}));
 }
 const nonempty = x => typeof x === 'string' && x.trim().length > 0;
+const relativeFile = p => nonempty(p) && !p.includes('\\') && !p.includes('\0')
+  && p.split('/').every(part => part && part !== '.' && part !== '..');
 const normalize = x => x.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const url = x => typeof x === 'string' && /^https:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(x);
 export function validate(data) {
@@ -101,7 +103,19 @@ export function validate(data) {
     if(i.brief) for(const k of ['acceptance','write_set']) for(const v of arr(i.brief[k],`${i.id}.brief.${k}`,1)) if(!nonempty(v)) errors.push(`${i.id}: ${k} must contain strings`);
   }
   for(const s of lists.series) arr(s.item_ids,`${s.id}.item_ids`);
-  for(const s of lists.sessions) {for(const k of ['assignments','write_sets','versions']) obj(s[k],`${s.id}.${k}`);for(const k of ['completed','blockers','active_items']) arr(s[k],`${s.id}.${k}`);}
+  for (const s of lists.sessions) {
+    for (const [role, executor] of Object.entries(obj(s.assignments, `${s.id}.assignments`))) {
+      if (!nonempty(role) || !nonempty(executor)) errors.push(`${s.id}: assignments must map roles to executor strings`);
+    }
+    for (const [role, writeSet] of Object.entries(obj(s.write_sets, `${s.id}.write_sets`))) {
+      const files = arr(writeSet, `${s.id}.write_sets.${role}`);
+      if (!nonempty(role) || files.some(file => !relativeFile(file))) errors.push(`${s.id}: write_sets must contain relative file paths`);
+    }
+    for (const [file, hash] of Object.entries(obj(s.versions, `${s.id}.versions`))) {
+      if (!relativeFile(file) || typeof hash !== 'string' || !/^[a-f0-9]{64}$/i.test(hash)) errors.push(`${s.id}: versions must map repository-relative paths to SHA-256`);
+    }
+    for (const k of ['completed', 'blockers', 'active_items']) arr(s[k], `${s.id}.${k}`);
+  }
   if(errors.length)return {errors,warnings};
   const maps = Object.fromEntries(collections.map(k => [k, new Map(lists[k].map(r => [r.id, r]))]));
   for (const s of lists.sources) {
@@ -210,8 +224,6 @@ export function validate(data) {
   for (const s of lists.sessions) {
     need(s, ['goal', 'updated_at', 'next_action'], s.id);
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(s.updated_at || '') || !Number.isFinite(Date.parse(s.updated_at))) errors.push(`${s.id}: updated_at must be an ISO timestamp with timezone`);
-    for (const k of ['assignments','write_sets','versions']) obj(s[k], `${s.id}.${k}`);
-    for (const k of ['completed','blockers','active_items']) arr(s[k], `${s.id}.${k}`);
     for (const id of s.active_items || []) if (!maps.items.has(id)) errors.push(`${s.id}: unknown active item ${id}`);
   }
   return {errors: [...new Set(errors)], warnings: [...new Set(warnings)]};
@@ -235,14 +247,25 @@ export function route(task) {
   if (!registry.routing[task]) throw Error(`Unknown task ${task}`);
   return registry.routing[task].map(role => ({role, ...registry.roles[role]}));
 }
+function versionMatches(file, hash) {
+  try {
+    const root = fs.realpathSync(ROOT);
+    const target = fs.realpathSync(path.join(root, file));
+    const relative = path.relative(root, target);
+    return relativeFile(relative) && fs.statSync(target).isFile()
+      && sha(fs.readFileSync(target)) === hash.toLowerCase();
+  } catch (error) {
+    if (!error.code) throw error;
+    return false;
+  }
+}
 export function context(data) {
   const result = validate(data); if (result.errors.length) throw Error(result.errors.join('\n'));
   const sessions = [...data.sessions].sort((a,b) => Date.parse(a.updated_at) - Date.parse(b.updated_at));
   const checkpoint = sessions.at(-1) || null;
   const warnings = [...result.warnings];
   if (checkpoint) for (const [p, hash] of Object.entries(checkpoint.versions)) {
-    const target = path.resolve(ROOT, p);
-    if (path.relative(ROOT, target).startsWith('..') || !fs.existsSync(target) || sha(fs.readFileSync(target)) !== hash) warnings.push(`Source version changed/unavailable: ${p}; reread before continuing`);
+    if (!versionMatches(p, hash)) warnings.push(`Source version changed/unavailable: ${p}; reread before continuing`);
   }
   return {entrypoints: registry.entrypoints, private_artifacts: ['data.json','voice.json','positioning.json','audience.json','rubrics.json','INDEX.md'], role: registry.roles['chief-editor'], checkpoint, active_items: checkpoint ? data.items.filter(i => checkpoint.active_items.includes(i.id)) : [], memory: data.memory.filter(m => m.status === 'accepted'), proposals: data.memory.filter(m => m.status === 'proposed'), warnings, next_action: checkpoint?.next_action || 'Confirm task and connect permitted sources; no prior checkpoint'};
 }
@@ -275,7 +298,7 @@ export function check() {
     if (!['copywriter','humanizer','article-reviewer'].includes(id)) for (const section of ['Назначение','Условия активации','Входные данные','Алгоритм','Выходные артефакты','Ограничения','Критерии качества']) if (!text.includes(`## ${section}`)) errors.push(`${id}: missing ${section}`);
   }
   // Check relative Markdown links in this harness, including role pointers.
-  const docs = [...paths, 'editorial/INDEX.md', 'editorial/policy.md', 'editorial/acceptance.md', 'editorial/data-contract.md', 'editorial/site-release.md', ...['codex','chatgpt-work','kilo'].map(s=>`editorial/adapters/${s}.md`)];
+  const docs = [...paths, 'editorial/INDEX.md', 'editorial/policy.md', 'editorial/acceptance.md', 'editorial/data-contract.md', 'editorial/site-release.md', 'editorial/operations.md', ...['codex','chatgpt-work','kilo','mobile'].map(s=>`editorial/adapters/${s}.md`)];
   for (const p of new Set(docs)) {
     if (!fs.existsSync(path.join(ROOT,p))) {errors.push(`Missing: ${p}`);continue;}
     const text = fs.readFileSync(path.join(ROOT,p),'utf8');

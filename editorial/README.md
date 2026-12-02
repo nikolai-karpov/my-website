@@ -21,7 +21,7 @@ node scripts/editorial.mjs index
 
 ## Адаптеры
 
-[Codex](adapters/codex.md), [ChatGPT Work](adapters/chatgpt-work.md), [Kilo Code](adapters/kilo.md) ссылаются на канон, не дублируют роли. Наличие файлов не доказывает, что UI среды их обнаружил; context выдаёт загрузочный пакет, агент читает его и сообщает загруженные пути.
+[Codex](adapters/codex.md), [ChatGPT Work](adapters/chatgpt-work.md) и [Kilo Code](adapters/kilo.md) описывают запуск клиентов. [Ролевые промпты и эксплуатация](operations.md) используют [реестр](registry.json). [Инструкция для телефона](adapters/mobile.md) описывает проверку подключения к Mac. Для приёмки загрузки агент указывает фактически прочитанные пути, результат инструментальной проверки и ограничения.
 
 ## Проверки и публикация сайта
 
