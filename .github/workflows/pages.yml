@@ -24,10 +24,13 @@ jobs:
       - name: Verify career download bundle
         run: python3 scripts/sync-career-bundle.py --verify
 
+      - name: Stage and verify public site
+        run: node scripts/stage-public-site.mjs
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
-          path: .
+          path: dist/site
 
   deploy:
     needs: build

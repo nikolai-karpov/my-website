@@ -80,3 +80,7 @@ Numbered rules, scope modes, marketing file list, and the master-campaign invari
 - Marketing references: `.agents/skills/yandex-project-context/SKILL.md` → Marketing References
 - neuro-tutor (separate landing/counter, not this site): `landing/neuro-tutor-context.md`
 - Yandex API access patterns: `.agents/skills/yandex-project-context/references/api-access.md`
+
+## Editorial production (Telegram, Habr, VC)
+
+When asked for «Главный редактор», a publication series, author expertise extraction, editorial planning, memory or analytics, read `editorial/AGENTS.md` and `editorial/registry.json`, then `docs/roles/chief-editor.md` or the explicitly requested role. Existing editor, reviewer and web-designer remain canonical. Working editorial data belong outside this public repository; do not enrich public career files with confidential input. The public source map is `editorial/sources.json`. Restore private context before production; lack of storage does not authorize public drafts.

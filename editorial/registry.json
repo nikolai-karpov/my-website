@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "entrypoints": [
+    "AGENTS.md",
+    "docs/AGENTS.md",
+    "editorial/AGENTS.md",
+    "editorial/README.md",
+    "editorial/data-contract.md"
+  ],
+  "roles": {
+    "chief-editor": {
+      "canonical": "docs/roles/chief-editor.md",
+      "kilo": ".kilo/agents/chief-editor.md",
+      "skills": [
+        "editorial-brief",
+        "series-manager",
+        "editorial-memory",
+        "semantic-dedup"
+      ]
+    },
+    "expertise-analyst": {
+      "canonical": "docs/roles/expertise-analyst.md",
+      "kilo": ".kilo/agents/expertise-analyst.md",
+      "skills": [
+        "expertise-extract",
+        "author-interview",
+        "author-voice"
+      ]
+    },
+    "researcher": {
+      "canonical": "docs/roles/researcher.md",
+      "kilo": ".kilo/agents/researcher.md",
+      "skills": [
+        "fact-provenance"
+      ]
+    },
+    "editor": {
+      "canonical": "docs/roles/editor.md",
+      "kilo": ".kilo/agents/editor.md",
+      "skills": [
+        "editorial-brief",
+        "author-voice",
+        "channel-adapt",
+        "copywriter",
+        "humanizer",
+        "article-reviewer"
+      ]
+    },
+    "reviewer": {
+      "canonical": "docs/roles/reviewer.md",
+      "kilo": ".kilo/agents/reviewer_editor.md",
+      "skills": [
+        "article-reviewer",
+        "fact-provenance",
+        "semantic-dedup"
+      ]
+    },
+    "web-designer": {
+      "canonical": "docs/roles/web-designer.md",
+      "kilo": ".kilo/agents/web-designer.md",
+      "skills": [
+        "channel-adapt"
+      ]
+    },
+    "content-analyst": {
+      "canonical": "docs/roles/content-analyst.md",
+      "kilo": ".kilo/agents/content-analyst.md",
+      "skills": [
+        "publication-analytics",
+        "semantic-dedup",
+        "series-manager"
+      ]
+    }
+  },
+  "skills": {
+    "expertise-extract": ".agents/skills/expertise-extract/SKILL.md",
+    "author-interview": ".agents/skills/author-interview/SKILL.md",
+    "author-voice": ".agents/skills/author-voice/SKILL.md",
+    "series-manager": ".agents/skills/series-manager/SKILL.md",
+    "channel-adapt": ".agents/skills/channel-adapt/SKILL.md",
+    "fact-provenance": ".agents/skills/fact-provenance/SKILL.md",
+    "editorial-memory": ".agents/skills/editorial-memory/SKILL.md",
+    "editorial-brief": ".agents/skills/editorial-brief/SKILL.md",
+    "publication-analytics": ".agents/skills/publication-analytics/SKILL.md",
+    "semantic-dedup": ".agents/skills/semantic-dedup/SKILL.md",
+    "copywriter": ".agents/skills/copywriter/SKILL.md",
+    "humanizer": ".agents/skills/humanizer/SKILL.md",
+    "article-reviewer": ".agents/skills/article-reviewer/SKILL.md"
+  },
+  "pipeline": [
+    "copywriter",
+    "humanizer",
+    "article-reviewer"
+  ],
+  "routing": {
+    "plan": [
+      "chief-editor",
+      "content-analyst"
+    ],
+    "expertise": [
+      "expertise-analyst",
+      "researcher"
+    ],
+    "interview": [
+      "expertise-analyst"
+    ],
+    "draft": [
+      "researcher",
+      "editor",
+      "reviewer"
+    ],
+    "adapt": [
+      "editor",
+      "web-designer",
+      "reviewer"
+    ],
+    "review": [
+      "reviewer"
+    ],
+    "feedback": [
+      "chief-editor"
+    ],
+    "analytics": [
+      "content-analyst"
+    ],
+    "design": [
+      "web-designer",
+      "reviewer"
+    ]
+  },
+  "transitions": {
+    "idea": [
+      "brief",
+      "archived"
+    ],
+    "brief": [
+      "research",
+      "archived"
+    ],
+    "research": [
+      "draft",
+      "brief",
+      "archived"
+    ],
+    "draft": [
+      "review",
+      "research",
+      "archived"
+    ],
+    "review": [
+      "draft",
+      "owner_review",
+      "archived"
+    ],
+    "owner_review": [
+      "draft",
+      "approved",
+      "archived"
+    ],
+    "approved": [
+      "draft",
+      "published",
+      "archived"
+    ],
+    "published": [
+      "archived"
+    ],
+    "archived": []
+  }
+}
