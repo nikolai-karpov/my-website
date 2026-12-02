@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "audited_base": "647652c50f0cb5f3138a01de1cf3c5c67918975f",
+  "sources": [
+    {
+      "id": "SRC-PROFILE",
+      "path": "docs/career-profile.md",
+      "purpose": "positioning_and_disclosure",
+      "evidence_type": "self_report_mixed",
+      "limitation": "Read disclosure first; not every claim verified; article-scoped decisions can supersede specific stale claims."
+    },
+    {
+      "id": "SRC-RESUME",
+      "path": "resume/Nikolai_Karpov_Resume.md",
+      "purpose": "current_resume",
+      "evidence_type": "owner_prepared",
+      "limitation": "Use resume/VERSION.md; permission for PDF bundle does not generalize to all derivatives."
+    },
+    {
+      "id": "SRC-RESUME-VERSION",
+      "path": "resume/VERSION.md",
+      "purpose": "version_pointer",
+      "evidence_type": "internal_metadata",
+      "limitation": "Version metadata only; do not export to readers."
+    },
+    {
+      "id": "SRC-OLD-RESUME",
+      "path": "docs/resume.md",
+      "purpose": "deprecated",
+      "evidence_type": "do_not_use",
+      "limitation": "Explicitly obsolete; not evidence for new content."
+    },
+    {
+      "id": "SRC-ABOUT",
+      "path": "ABOUT_ME.md",
+      "purpose": "portfolio_summary",
+      "evidence_type": "derived_mixed",
+      "limitation": "Contains internal preparation; do not mirror or publish wholesale."
+    },
+    {
+      "id": "SRC-CASES",
+      "path": "docs/for-website-cases.md",
+      "purpose": "case_research",
+      "evidence_type": "self_report_with_external_pointers",
+      "limitation": "Referenced source documents may be unavailable; ROI hypotheses are not measured results."
+    },
+    {
+      "id": "SRC-CASE-DIR",
+      "path": "cases",
+      "purpose": "mixed_case_inventory",
+      "evidence_type": "mixed",
+      "limitation": "World case research is not author experience; internal source formats excluded from site export."
+    },
+    {
+      "id": "SRC-PUBLISHED",
+      "path": "site-pages/publications",
+      "purpose": "publication_inventory",
+      "evidence_type": "mixed",
+      "limitation": "HTML presence does not establish source accuracy or publication approval for new derivatives."
+    },
+    {
+      "id": "SRC-HABR",
+      "path": "site-pages/team-ai-enablement/habr-article.html",
+      "purpose": "current_article",
+      "evidence_type": "article_scoped",
+      "limitation": "Read current article and scoped decisions; not a universal author voice sample."
+    },
+    {
+      "id": "SRC-HABR-MAP",
+      "path": "site-pages/team-ai-enablement/habr-article-v4.md",
+      "purpose": "revision_map",
+      "evidence_type": "draft_metadata",
+      "limitation": "Not a complete article; references a missing previous copy."
+    },
+    {
+      "id": "SRC-HABR-GUIDE",
+      "path": "site-pages/team-ai-enablement/habr-publishing-guide.md",
+      "purpose": "publishing_notes",
+      "evidence_type": "instructions",
+      "limitation": "Instructions, not publication approval."
+    },
+    {
+      "id": "SRC-VC-DRAFT",
+      "path": "site-pages/team-ai-enablement/vc-article-draft.md",
+      "purpose": "unpublished_draft",
+      "evidence_type": "unapproved",
+      "limitation": "Do not duplicate in public data or expose through site export."
+    },
+    {
+      "id": "SRC-VC-PROMPT",
+      "path": "site-pages/team-ai-enablement/vc-article-prompt.md",
+      "purpose": "article_prompt",
+      "evidence_type": "scoped",
+      "limitation": "Only applies to that draft."
+    },
+    {
+      "id": "SRC-VC-DIR",
+      "path": "vc",
+      "purpose": "professional_pitches",
+      "evidence_type": "self_report",
+      "limitation": "Not proof of published vc.ru articles."
+    },
+    {
+      "id": "SRC-WEBINAR",
+      "path": "webinars/navigator.html",
+      "purpose": "training_methodology",
+      "evidence_type": "teaching",
+      "limitation": "Examples of roles, skills and memory; not proof of business impact."
+    },
+    {
+      "id": "SRC-WEBINAR-SLIDES",
+      "path": "webinars/webinar-01.html",
+      "purpose": "training_slides",
+      "evidence_type": "teaching",
+      "limitation": "Read per task; screenshots do not prove production results."
+    },
+    {
+      "id": "SRC-CASE-FALLBACK",
+      "path": "site-pages/hr-n8n-agent.html",
+      "purpose": "public_case_example",
+      "evidence_type": "public_portfolio_self_report",
+      "limitation": "Fallback design statement only; workflow and production logs not independently inspected."
+    },
+    {
+      "id": "SRC-ARTICLE-DRAFTS",
+      "path": "docs/publications-drafts",
+      "purpose": "editorial_legacy_drafts",
+      "evidence_type": "unapproved",
+      "limitation": "Already tracked; do not expand private editorial storage here."
+    }
+  ]
+}

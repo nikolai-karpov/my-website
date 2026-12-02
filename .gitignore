@@ -81,3 +81,23 @@ networking/
 .gitignore
 .playwright-mcp/article-v2-mobile-diagram.png
 .playwright-mcp/article-v2-mobile.png
+
+# Track only safe Kilo role registrations, never local runtime state.
+!.kilo/
+.kilo/*
+!.kilo/agents/
+.kilo/agents/*
+!.kilo/agents/chief-editor.md
+!.kilo/agents/expertise-analyst.md
+!.kilo/agents/researcher.md
+!.kilo/agents/editor.md
+!.kilo/agents/reviewer_editor.md
+!.kilo/agents/web-designer.md
+!.kilo/agents/content-analyst.md
+
+# Emergency guard; real editorial data MUST live outside this repository.
+/editorial-private/
+/.editorial-private/
+/editorial/data/
+/editorial/runtime/
+/editorial/drafts/

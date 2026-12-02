@@ -37,3 +37,7 @@ See `package.json` scripts and `README.md` for full details. Quick reference:
 - Husky pre-commit hook runs `npm run lint:css` on SCSS/CSS files. If you bypass it with `--no-verify`, remember to lint manually.
 - `assets/css/main.css` is a compiled output — never edit it directly; edit SCSS files in `assets/scss/` instead.
 - The curs sub-project has its own `node_modules` and `package.json`; dependencies must be installed separately.
+
+## Editorial infrastructure
+
+Editorial production is routed by `editorial/AGENTS.md` and `editorial/registry.json` (paths from repository root). Canonical roles remain `docs/roles/`; registrations only point to those files. New tooling uses built-in Node.js libraries. Run `npm run editorial:check`, `npm run editorial:test` and `npm run site:stage` for harness changes. Private data stay outside the checkout. The legacy SCSS `npm run build` is separate from the current static artifact staging; see `editorial/site-release.md`.

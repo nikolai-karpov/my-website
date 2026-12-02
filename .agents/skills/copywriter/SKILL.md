@@ -1,6 +1,6 @@
 ---
 name: copywriter
-description: Writes and rewrites Russian marketing, portfolio and expert articles for this site — case notes, blog posts, landing copy, section texts, email copy. Plans structure from facts and audience, drafts, then hands off to humanizer for polish and reviewer for fact/consistency check. Use when the user asks to write an article, пост, кейс, текст страницы, заголовок, оффер, or expand a brief into full copy. Triggers (RU): напиши статью, напиши текст, сделай пост, раскрой тему, черновик статьи, продающий текст, описание кейса. Triggers (EN): write an article, draft a post, landing copy, write section text.
+description: "Writes and rewrites Russian marketing, portfolio and expert articles for this site — case notes, blog posts, landing copy, section texts, email copy. Plans structure from facts and audience, drafts, then hands off to humanizer for polish and reviewer for fact/consistency check. Use when the user asks to write an article, пост, кейс, текст страницы, заголовок, оффер, or expand a brief into full copy. Triggers (RU): напиши статью, напиши текст, сделай пост, раскрой тему, черновик статьи, продающий текст, описание кейса. Triggers (EN): write an article, draft a post, landing copy, write section text."
 ---
 
 # Copywriter
