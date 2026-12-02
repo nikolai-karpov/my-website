@@ -61,7 +61,7 @@ node scripts/editorial.mjs context
 | Среда | Адаптер и действие |
 |---|---|
 | Codex | editorial/adapters/codex.md; открыть checkout ветки, подтвердить фактически прочитанные пути, выполнить context |
-| ChatGPT Work | editorial/adapters/chatgpt-work.md; предоставить repo и отдельно разрешённый private источник; если терминал/данные недоступны, этапы NOT RUN |
+| ChatGPT Work | editorial/adapters/chatgpt-work.md. По решению владельца приватные данные и восстановление сессии остаются на локальном Mac. Облачная сессия использует публичные материалы |
 | Kilo Code | editorial/adapters/kilo.md; выбрать chief-editor из .kilo/agents/chief-editor.md, mode: all; проверить появление в UI |
 
 Адаптеры — ссылки на канон, не копии ролей. В этой среде live-обнаружение ролей интерфейсами Kilo/Codex/Work не проверено; файлы не представлены как установленный персональный плагин.

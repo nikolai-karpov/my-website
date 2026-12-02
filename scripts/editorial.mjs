@@ -49,6 +49,15 @@ export function locked(root, action) {
   catch (e) { if (e.code === 'EEXIST') throw Error('Write conflict: .write-lock exists; do not remove another session lock'); throw e; }
   try { return action(); } finally { fs.rmdirSync(p); }
 }
+export function updateData(root, transform) {
+  return locked(root, () => {
+    const next = transform(loadData(root));
+    const {errors} = validate(next);
+    if (errors.length) throw Error(errors.join('\n'));
+    save(root, next);
+    return next;
+  });
+}
 export function init(root) {
   root = privateRoot(root);
   fs.mkdirSync(root, {recursive: true, mode: 0o700});
@@ -301,10 +310,10 @@ async function main() {
   if (cmd === 'lock') {fs.mkdirSync(path.join(root,'.write-lock'),{mode:0o700});console.log('Lock acquired; unlock after manual edit');return;}
   if (cmd === 'unlock') {fs.rmdirSync(path.join(root,'.write-lock'));return;}
   if (cmd === 'transition' || cmd === 'memory-propose') {
-    locked(root, () => {
-      const data=loadData(root);
-      save(root, cmd === 'transition' ? transition(data,args[0],args[1],option('actor'),option('reason')) : propose(data,args[0],option('rule'),option('scope'),option('source')));
-    });console.log('Saved private state');return;
+    updateData(root, data => cmd === 'transition'
+      ? transition(data,args[0],args[1],option('actor'),option('reason'))
+      : propose(data,args[0],option('rule'),option('scope'),option('source')));
+    console.log('Saved private state');return;
   }
   const data = loadData(root);
   if (cmd === 'validate') {const v=validateWorkspace(root);console.log(JSON.stringify(v,null,2));if(v.errors.length)process.exitCode=1;return;}

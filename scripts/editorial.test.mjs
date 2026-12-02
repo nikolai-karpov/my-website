@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {ROOT, registry, check, init, privateRoot, loadData, validate, validateWorkspace, transition, propose, route, context, contentHash, locked, index} from './editorial.mjs';
+import {ROOT, registry, check, init, privateRoot, loadData, validate, validateWorkspace, transition, propose, route, context, contentHash, locked, index, updateData} from './editorial.mjs';
 import {allowed, stage, verify, OUTPUT} from './stage-public-site.mjs';
 const empty = () => JSON.parse(fs.readFileSync(path.join(ROOT,'editorial/templates/workspace.json')));
 function fixture() {
@@ -130,4 +130,16 @@ test('12 public export excludes instructions/drafts, preserves homepage and dete
   const injected=path.join(OUTPUT,'private.html');fs.writeFileSync(injected,'EDITORIAL_PRIVATE_ROOT');
   try {assert.throws(()=>verify(),/file list/);}finally{fs.unlinkSync(injected);}
   assert.equal(verify(),count);
+});
+test('16 workspace update validates before replacing the snapshot and releases the lock',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'editorial-update-'));
+  try {
+    init(root);
+    updateData(root,()=>fixture());
+    const expected=loadData(root);
+    assert.throws(()=>updateData(root,data=>({...data,version:0})),/Workspace version/);
+    assert.deepEqual(loadData(root),expected);
+    updateData(root,data=>transition(data,'POST-001','brief','chief-editor','Synthetic test'));
+    assert.equal(loadData(root).items[0].status,'brief');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
