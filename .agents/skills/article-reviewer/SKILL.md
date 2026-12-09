@@ -1,6 +1,6 @@
 ---
 name: article-reviewer
-description: Reviews a written Russian or English article/site copy as a critical editor — finds internal contradictions, factual gaps, unsupported claims, structure holes, audience mismatches and broken logic, then proposes concrete fixes. Does not rewrite silently: reports findings, then improves with user consent. Use when the user asks for рецензия, проверить статью, найти противоречия/пробелы, критический разбор текста, or as the QA step after the copywriter skill. Triggers (RU): отрецензируй, проверь статью, найди противоречия, пробелы в тексте, критика текста, что не так со статьей. Triggers (EN): review the article, critique the draft, find contradictions.
+description: "Reviews a written Russian or English article/site copy as a critical editor — finds internal contradictions, factual gaps, unsupported claims, structure holes, audience mismatches and broken logic, then proposes concrete fixes. Does not rewrite silently: reports findings, then improves with user consent. Use when the user asks for рецензия, проверить статью, найти противоречия/пробелы, критический разбор текста, or as the QA step after the copywriter skill. Triggers (RU): отрецензируй, проверь статью, найди противоречия, пробелы в тексте, критика текста, что не так со статьей. Triggers (EN): review the article, critique the draft, find contradictions."
 ---
 
 # Article Reviewer

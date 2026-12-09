@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Rewrites Russian or English text so it reads as written by a real person: removes AI-style clichés, bureaucratic padding (канцелярит), hollow intensifiers and formulaic structure while preserving facts, meaning and authorial voice. Use when the user asks to humanize, "очеловечить", soften, de-AI, rewrite naturally, make text less robotic, or as the final polishing step after the copywriter skill produces a draft. Triggers (RU): очеловечи, сделай текст живым, убери ИИ-стиль, менее формально, человеческим языком, причешешь текст. Triggers (EN): humanize, de-AI, make it sound human, natural rewrite.
+description: "Rewrites Russian or English text so it reads as written by a real person: removes AI-style clichés, bureaucratic padding (канцелярит), hollow intensifiers and formulaic structure while preserving facts, meaning and authorial voice. Use when the user asks to humanize, \"очеловечить\", soften, de-AI, rewrite naturally, make text less robotic, or as the final polishing step after the copywriter skill produces a draft. Triggers (RU): очеловечи, сделай текст живым, убери ИИ-стиль, менее формально, человеческим языком, причешешь текст. Triggers (EN): humanize, de-AI, make it sound human, natural rewrite."
 ---
 
 # Humanizer
