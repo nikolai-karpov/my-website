@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "entrypoints": [
+    "AGENTS.md",
+    "START.md",
+    "docs/AGENTS.md",
+    "editorial/AGENTS.md",
+    "editorial/README.md",
+    "editorial/data-contract.md"
+  ],
+  "roles": {
+    "chief-editor": {
+      "title": "Главный редактор",
+      "aliases": [
+        "главного редактора",
+        "главред",
+        "главреда"
+      ],
+      "canonical": "docs/roles/chief-editor.md",
+      "kilo": ".kilo/agents/chief-editor.md",
+      "skills": [
+        "editorial-brief",
+        "editorial-memory",
+        "series-manager",
+        "semantic-dedup"
+      ],
+      "optional_skills": [
+        "series-manager",
+        "semantic-dedup"
+      ],
+      "tools": [
+        "checkpoint",
+        "handoff",
+        "index",
+        "memory-propose"
+      ],
+      "collaborates_with": [
+        "expertise-analyst",
+        "researcher",
+        "editor",
+        "reviewer",
+        "web-designer",
+        "content-analyst"
+      ],
+      "contract": {
+        "authority": "docs/roles/chief-editor.md#полномочия",
+        "inputs_outputs": "docs/roles/chief-editor.md#вход-и-выход"
+      },
+      "required_skills": [
+        "editorial-brief",
+        "editorial-memory"
+      ]
+    },
+    "expertise-analyst": {
+      "title": "Аналитик профессиональной экспертизы",
+      "aliases": [
+        "аналитика профессиональной экспертизы",
+        "аналитик экспертизы",
+        "аналитика экспертизы"
+      ],
+      "canonical": "docs/roles/expertise-analyst.md",
+      "kilo": ".kilo/agents/expertise-analyst.md",
+      "skills": [
+        "expertise-extract",
+        "author-interview",
+        "author-voice",
+        "fact-provenance",
+        "semantic-dedup",
+        "editorial-memory",
+        "series-manager"
+      ],
+      "optional_skills": [
+        "author-interview",
+        "author-voice",
+        "fact-provenance",
+        "semantic-dedup",
+        "editorial-memory",
+        "series-manager"
+      ],
+      "tools": [
+        "checkpoint",
+        "handoff"
+      ],
+      "collaborates_with": [
+        "chief-editor",
+        "researcher"
+      ],
+      "contract": {
+        "authority": "docs/roles/expertise-analyst.md#полномочия",
+        "inputs_outputs": "docs/roles/expertise-analyst.md#вход-и-выход"
+      },
+      "required_skills": [
+        "expertise-extract"
+      ]
+    },
+    "researcher": {
+      "title": "Исследователь",
+      "aliases": [
+        "исследователя",
+        "фактчекер",
+        "фактчекера",
+        "исследователь и фактчекер"
+      ],
+      "canonical": "docs/roles/researcher.md",
+      "kilo": ".kilo/agents/researcher.md",
+      "skills": [
+        "fact-provenance"
+      ],
+      "optional_skills": [],
+      "tools": [
+        "checkpoint",
+        "handoff"
+      ],
+      "collaborates_with": [
+        "chief-editor",
+        "expertise-analyst",
+        "editor",
+        "reviewer"
+      ],
+      "contract": {
+        "authority": "docs/roles/researcher.md#полномочия",
+        "inputs_outputs": "docs/roles/researcher.md#вход-и-выход"
+      },
+      "required_skills": [
+        "fact-provenance"
+      ]
+    },
+    "editor": {
+      "title": "Редактор",
+      "aliases": [
+        "редактора",
+        "включи редактора",
+        "допишем статью"
+      ],
+      "canonical": "docs/roles/editor.md",
+      "kilo": ".kilo/agents/editor.md",
+      "skills": [
+        "copywriter",
+        "humanizer",
+        "editorial-brief",
+        "author-voice",
+        "channel-adapt",
+        "article-reviewer"
+      ],
+      "optional_skills": [
+        "editorial-brief",
+        "author-voice",
+        "channel-adapt",
+        "article-reviewer"
+      ],
+      "tools": [
+        "checkpoint",
+        "handoff",
+        "hash",
+        "transition"
+      ],
+      "collaborates_with": [
+        "chief-editor",
+        "researcher",
+        "reviewer",
+        "web-designer"
+      ],
+      "contract": {
+        "authority": "docs/roles/editor.md#полномочия",
+        "inputs_outputs": "docs/roles/editor.md#вход-и-выход"
+      },
+      "required_skills": [
+        "copywriter",
+        "humanizer"
+      ]
+    },
+    "reviewer": {
+      "title": "Независимый ревьюер",
+      "aliases": [
+        "независимого ревьюера",
+        "ревьюер",
+        "ревьюера",
+        "проверь работу редактора"
+      ],
+      "canonical": "docs/roles/reviewer.md",
+      "kilo": ".kilo/agents/reviewer_editor.md",
+      "skills": [
+        "article-reviewer",
+        "fact-provenance",
+        "semantic-dedup"
+      ],
+      "optional_skills": [
+        "semantic-dedup"
+      ],
+      "tools": [
+        "checkpoint",
+        "handoff",
+        "hash"
+      ],
+      "collaborates_with": [
+        "chief-editor",
+        "editor",
+        "researcher",
+        "web-designer"
+      ],
+      "contract": {
+        "authority": "docs/roles/reviewer.md#полномочия",
+        "inputs_outputs": "docs/roles/reviewer.md#вход-и-выход"
+      },
+      "required_skills": [
+        "article-reviewer",
+        "fact-provenance"
+      ]
+    },
+    "web-designer": {
+      "title": "Дизайнер",
+      "aliases": [
+        "дизайнера",
+        "веб-дизайнер",
+        "веб-дизайнера",
+        "оформи публикацию"
+      ],
+      "canonical": "docs/roles/web-designer.md",
+      "kilo": ".kilo/agents/web-designer.md",
+      "skills": [
+        "channel-adapt"
+      ],
+      "optional_skills": [],
+      "tools": [
+        "checkpoint",
+        "handoff"
+      ],
+      "collaborates_with": [
+        "chief-editor",
+        "editor",
+        "reviewer"
+      ],
+      "contract": {
+        "authority": "docs/roles/web-designer.md#полномочия",
+        "inputs_outputs": "docs/roles/web-designer.md#вход-и-выход"
+      },
+      "required_skills": [
+        "channel-adapt"
+      ]
+    },
+    "content-analyst": {
+      "title": "Контент-аналитик",
+      "aliases": [
+        "контент-аналитика",
+        "аналитик контента",
+        "аналитика контента"
+      ],
+      "canonical": "docs/roles/content-analyst.md",
+      "kilo": ".kilo/agents/content-analyst.md",
+      "skills": [
+        "publication-analytics",
+        "semantic-dedup",
+        "series-manager"
+      ],
+      "optional_skills": [
+        "semantic-dedup",
+        "series-manager"
+      ],
+      "tools": [
+        "checkpoint",
+        "handoff"
+      ],
+      "collaborates_with": [
+        "chief-editor"
+      ],
+      "contract": {
+        "authority": "docs/roles/content-analyst.md#полномочия",
+        "inputs_outputs": "docs/roles/content-analyst.md#вход-и-выход"
+      },
+      "required_skills": [
+        "publication-analytics"
+      ]
+    }
+  },
+  "skills": {
+    "expertise-extract": ".agents/skills/expertise-extract/SKILL.md",
+    "author-interview": ".agents/skills/author-interview/SKILL.md",
+    "author-voice": ".agents/skills/author-voice/SKILL.md",
+    "series-manager": ".agents/skills/series-manager/SKILL.md",
+    "channel-adapt": ".agents/skills/channel-adapt/SKILL.md",
+    "fact-provenance": ".agents/skills/fact-provenance/SKILL.md",
+    "editorial-memory": ".agents/skills/editorial-memory/SKILL.md",
+    "editorial-brief": ".agents/skills/editorial-brief/SKILL.md",
+    "publication-analytics": ".agents/skills/publication-analytics/SKILL.md",
+    "semantic-dedup": ".agents/skills/semantic-dedup/SKILL.md",
+    "copywriter": ".agents/skills/copywriter/SKILL.md",
+    "humanizer": ".agents/skills/humanizer/SKILL.md",
+    "article-reviewer": ".agents/skills/article-reviewer/SKILL.md"
+  },
+  "pipeline": [
+    "copywriter",
+    "humanizer",
+    "article-reviewer"
+  ],
+  "routing": {
+    "plan": [
+      "chief-editor",
+      "content-analyst"
+    ],
+    "expertise": [
+      "expertise-analyst",
+      "researcher"
+    ],
+    "interview": [
+      "expertise-analyst"
+    ],
+    "draft": [
+      "researcher",
+      "editor",
+      "reviewer"
+    ],
+    "adapt": [
+      "editor",
+      "web-designer",
+      "reviewer"
+    ],
+    "review": [
+      "reviewer"
+    ],
+    "feedback": [
+      "chief-editor"
+    ],
+    "analytics": [
+      "content-analyst"
+    ],
+    "design": [
+      "web-designer",
+      "reviewer"
+    ]
+  },
+  "transitions": {
+    "idea": [
+      "brief",
+      "archived"
+    ],
+    "brief": [
+      "research",
+      "archived"
+    ],
+    "research": [
+      "draft",
+      "brief",
+      "archived"
+    ],
+    "draft": [
+      "review",
+      "research",
+      "archived"
+    ],
+    "review": [
+      "draft",
+      "owner_review",
+      "archived"
+    ],
+    "owner_review": [
+      "draft",
+      "approved",
+      "archived"
+    ],
+    "approved": [
+      "draft",
+      "published",
+      "archived"
+    ],
+    "published": [
+      "archived"
+    ],
+    "archived": []
+  },
+  "tools": {
+    "check": {
+      "purpose": "Проверить реестр, пути, адаптеры и пустые шаблоны",
+      "audience": "project",
+      "storage": "public"
+    },
+    "diagnose": {
+      "purpose": "Проверить текущий checkout, Git, Node.js и загрузчики",
+      "audience": "project",
+      "storage": "public"
+    },
+    "roles": {
+      "purpose": "Перечислить редакционные роли и команды активации",
+      "audience": "project",
+      "storage": "public"
+    },
+    "skills": {
+      "purpose": "Перечислить канонические навыки",
+      "audience": "project",
+      "storage": "public"
+    },
+    "role": {
+      "purpose": "Сопоставить команду с канонической ролью, навыками и инструментами",
+      "audience": "project",
+      "storage": "public"
+    },
+    "tools": {
+      "purpose": "Перечислить инструменты и требуемый доступ",
+      "audience": "project",
+      "storage": "public"
+    },
+    "route": {
+      "purpose": "Выбрать исполнителей для типа задачи",
+      "audience": "project",
+      "storage": "public"
+    },
+    "adapters-check": {
+      "purpose": "Сверить платформенные регистрации с реестром",
+      "audience": "project",
+      "storage": "public"
+    },
+    "adapters-sync": {
+      "purpose": "Обновить платформенные регистрации из реестра",
+      "audience": "maintainer",
+      "storage": "public"
+    },
+    "public-index": {
+      "purpose": "Обновить публичный индекс харнеса",
+      "audience": "maintainer",
+      "storage": "public"
+    },
+    "context": {
+      "purpose": "Восстановить разрешённый checkpoint и связанную память",
+      "audience": "project",
+      "storage": "read"
+    },
+    "validate": {
+      "purpose": "Проверить схемы, связи и редакционные артефакты",
+      "audience": "project",
+      "storage": "read"
+    },
+    "init": {
+      "purpose": "Создать пустое локальное хранилище",
+      "audience": "maintainer",
+      "storage": "write"
+    },
+    "lock": {
+      "purpose": "Захватить блокировку для ручного изменения",
+      "audience": "maintainer",
+      "storage": "write"
+    },
+    "unlock": {
+      "purpose": "Освободить собственную блокировку",
+      "audience": "maintainer",
+      "storage": "write"
+    },
+    "checkpoint": {
+      "purpose": "Записать новую контрольную точку под блокировкой",
+      "audience": "assigned",
+      "storage": "write"
+    },
+    "handoff": {
+      "purpose": "Назначить следующий этап роли через контрольную точку",
+      "audience": "assigned",
+      "storage": "write"
+    },
+    "index": {
+      "purpose": "Обновить производный приватный индекс",
+      "audience": "assigned",
+      "storage": "write"
+    },
+    "hash": {
+      "purpose": "Получить хеш материала и его доказательств",
+      "audience": "assigned",
+      "storage": "read"
+    },
+    "transition": {
+      "purpose": "Записать разрешённый переход публикации",
+      "audience": "assigned",
+      "storage": "write"
+    },
+    "memory-propose": {
+      "purpose": "Зафиксировать предложение редакционного правила",
+      "audience": "assigned",
+      "storage": "write"
+    }
+  },
+  "adapters": {
+    "codex": "editorial/adapters/codex.md",
+    "kilo": "editorial/adapters/kilo.md",
+    "cursor": "editorial/adapters/cursor.md",
+    "hermes": "editorial/adapters/hermes.md",
+    "grok": "editorial/adapters/grok.md",
+    "chatgpt-work": "editorial/adapters/chatgpt-work.md",
+    "mobile": "editorial/adapters/mobile.md"
+  }
+}

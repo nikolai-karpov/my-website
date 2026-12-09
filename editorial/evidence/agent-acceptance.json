@@ -1,0 +1,63 @@
+{
+  "base": "647652c50f0cb5f3138a01de1cf3c5c67918975f",
+  "implementation_commit": "04e2169302e58ab022942e615692da169433b69a",
+  "safe_test_data": true,
+  "published": false,
+  "results": {
+    "new_session_instructions": {
+      "status": "PASS",
+      "evidence": "context_restore agent read canonical entrypoints from a fresh thread with no history"
+    },
+    "chief_editor_routing": {
+      "status": "PASS",
+      "evidence": "editorial_acceptance ran route expertise/draft/feedback; automated test 02"
+    },
+    "expertise_extraction": {
+      "status": "PASS",
+      "evidence": "one bounded author_reported fallback competence; source site-pages/hr-n8n-agent.html:157-164; SHA256 3476ffd62397b84054315709fd1d125beb8afd75b2f7d5549f4f682ba0fc9b09"
+    },
+    "draft_from_sources": {
+      "status": "PASS (private draft only)",
+      "evidence": "editorial_acceptance used canonical copywriter/humanizer/article-reviewer; draft status; disclosure unknown; voice unconfirmed; no publication approval"
+    },
+    "independent_reviewer_detects_unsupported_claim": {
+      "status": "PASS",
+      "evidence": "source_audit agent independently rejected synthetic uptime guarantee and unsupported 70-percent savings; source read; no rewrite"
+    },
+    "feedback_to_memory_proposal": {
+      "status": "PASS",
+      "evidence": "MEM-FALLBACK remains proposed, no owner decision or accepted rule"
+    },
+    "fresh_context_restore": {
+      "status": "PASS",
+      "evidence": "context_restore fresh thread restored SESSION-ACCEPTANCE/POST-FALLBACK, next_action, roles and limitations; 26 versions and two revisions matched"
+    },
+    "existing_site_harness": {
+      "status": "PASS (bounded static regression)",
+      "evidence": "canonical role bodies preserved; 621 static files hashed and links checked; bundle verify and 10 tests; lint CSS PASS",
+      "limits": "Legacy npm run build fails: pre-existing missing assets/scss/main.scss. Browser assertions NOT RUN; missing browser executable and download HTTP 403."
+    },
+    "private_material_not_in_public_artifact": {
+      "status": "PASS (GitHub export)",
+      "evidence": "fixed staging path; tracked allowlist, path/symlink/runtime-marker checks; exact manifest+hashes; injection rejection test; Pages points to dist/site",
+      "limits": "Other hosts unchanged per owner steering; no retrospective Git history cleanup."
+    },
+    "automatic_harness_checks": {
+      "status": "PASS",
+      "evidence": "15/15 node tests, harness check, YAML parse all 13 managed skill frontmatters, site checks, diff whitespace"
+    }
+  },
+  "implementation_review": {
+    "status": "No remaining blockers",
+    "fixed_findings": [
+      "YAML quoting",
+      "undefined draft hashing",
+      "title not bound to approval",
+      "memory decision/status mismatch",
+      "malformed nested shapes",
+      "overbroad public filename filter",
+      "timezone ordering"
+    ],
+    "final_delta_review": "Private model validation and context pointers reviewed; no blockers"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "base": "647652c50f0cb5f3138a01de1cf3c5c67918975f",
+  "scope": "Infrastructure tests; no private production data",
+  "results": [
+    {
+      "command": [
+        "npm",
+        "run",
+        "editorial:check"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 editorial:check\n> node scripts/editorial.mjs check\n\nPASS harness integrity, role/skill links, templates, index\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "editorial:test"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 editorial:test\n> node --test scripts/editorial.test.mjs\n\n✔ 01 integrity, entrypoints, canonical roles and existing pipeline (6.792154ms)\n✔ 02 chief editor routes draft to researcher, editor, independent reviewer (0.347274ms)\n✔ 03 case extraction records bounded provenance; source cannot disappear (1.677302ms)\n✔ 04 supported draft reaches review, claim marker and matching text required (2.324359ms)\n✔ 05 unsupported factual statement blocks review, not merely a warning (2.09331ms)\n✔ 06 owner feedback is a proposal; acceptance requires explicit decision (0.897625ms)\n✔ 07 context restored by a new process from persistent private checkpoint (67.641282ms)\n✔ 08 invalid transitions, duplicate IDs, duplicate theses and dependency cycles fail (0.891607ms)\n✔ 09 independent review and exact-version owner approval enforced (1.962222ms)\n✔ 13 valid unstarted idea and malformed nested structures yield diagnostics (0.634318ms)\n✔ 14 restore orders checkpoint instants across timezones and rejects invalid timestamps (0.425323ms)\n✔ 15 private models require fields and cannot be marked approved without evidence (0.951046ms)\n✔ 10 published requires separate permission and observed URL; CLI never sends (1.712585ms)\n✔ 11 private storage inside repository, symlink escape and concurrent writes prohibited (0.780428ms)\n✔ 12 public export excludes instructions/drafts, preserves homepage and detects tampering (1373.132332ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1563.705531\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "site:stage"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 site:stage\n> node scripts/stage-public-site.mjs\n\nPASS public artifact: 621 files; no editorial runtime/instructions; exact source hashes\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "site:check"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 site:check\n> node scripts/stage-public-site.mjs --check\n\nPASS public artifact: 621 files; no editorial runtime/instructions; exact source hashes\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "bundle:verify"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 bundle:verify\n> python3 scripts/sync-career-bundle.py --verify\n\nCareer bundle verified.\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:bundle"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 test:bundle\n> python3 -B scripts/test-career-bundle.py\n\ntest_broken_page_marker_prevents_partial_outputs (__main__.BundleTests.test_broken_page_marker_prevents_partial_outputs) ... ok\ntest_deterministic_archive_and_recovery_after_corruption (__main__.BundleTests.test_deterministic_archive_and_recovery_after_corruption) ... ok\ntest_either_pdf_change_rebuilds_entire_bundle (__main__.BundleTests.test_either_pdf_change_rebuilds_entire_bundle) ... ok\ntest_exactly_two_pdfs_and_unchanged_bytes (__main__.BundleTests.test_exactly_two_pdfs_and_unchanged_bytes) ... ok\ntest_incomplete_pdf_is_rejected (__main__.BundleTests.test_incomplete_pdf_is_rejected) ... ok\ntest_missing_bundle_is_safe_fallback_but_not_fresh (__main__.BundleTests.test_missing_bundle_is_safe_fallback_but_not_fresh) ... ok\ntest_missing_source_leaves_outputs_untouched (__main__.BundleTests.test_missing_source_leaves_outputs_untouched) ... ok\ntest_noop_and_mtime_only_change_do_not_rewrite (__main__.BundleTests.test_noop_and_mtime_only_change_do_not_rewrite) ... ok\ntest_same_size_and_mtime_content_change_is_detected (__main__.BundleTests.test_same_size_and_mtime_content_change_is_detected) ... ok\ntest_stale_links_fail_offline_verification_and_are_repaired (__main__.BundleTests.test_stale_links_fail_offline_verification_and_are_repaired) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.033s\n\nOK\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (1058 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (1122 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle unchanged; archive and pages left untouched.\nCareer bundle unchanged; archive and pages left untouched.\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (993 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "lint:css"
+      ],
+      "exit_code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 lint:css\n> stylelint \"assets/css/**/*.css\"\n\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ]
+}

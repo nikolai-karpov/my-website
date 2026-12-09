@@ -1,0 +1,16 @@
+{
+  "test": "npm run check:bundle-ui",
+  "status": "NOT RUN (browser assertions)",
+  "attempts": [
+    {
+      "result": "Bundled Playwright Chromium headless shell unavailable"
+    },
+    {
+      "result": "Official browser download returned HTTP 403"
+    },
+    {
+      "result": "System chromium wrapper exists, actual /usr/lib/chromium/chromium executable absent"
+    }
+  ],
+  "limitation": "Browser assertions were not executed; no UI PASS claimed."
+}
