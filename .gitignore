@@ -31,7 +31,6 @@ coverage/
 htmlcov/
 .coverage
 *.zip
-!/downloads/nikolai-karpov-resume-portfolio.zip
 *.gz
 *.tar
 *.tgz

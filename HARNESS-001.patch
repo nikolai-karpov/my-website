@@ -1,0 +1,2618 @@
+From 04e2169302e58ab022942e615692da169433b69a Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 2 Dec 2026 19:17:32 +0300
+Subject: [PATCH 1/2] feat(editorial): extend canonical agent harness with
+ private workflow and checks
+
+---
+ .agents/skills/article-reviewer/SKILL.md      |   2 +-
+ .agents/skills/author-interview/SKILL.md      |  38 +++
+ .agents/skills/author-voice/SKILL.md          |  38 +++
+ .agents/skills/channel-adapt/SKILL.md         |  38 +++
+ .agents/skills/copywriter/SKILL.md            |   2 +-
+ .agents/skills/editorial-brief/SKILL.md       |  38 +++
+ .agents/skills/editorial-memory/SKILL.md      |  38 +++
+ .agents/skills/expertise-extract/SKILL.md     |  38 +++
+ .agents/skills/fact-provenance/SKILL.md       |  38 +++
+ .agents/skills/humanizer/SKILL.md             |   2 +-
+ .agents/skills/publication-analytics/SKILL.md |  38 +++
+ .agents/skills/semantic-dedup/SKILL.md        |  38 +++
+ .agents/skills/series-manager/SKILL.md        |  38 +++
+ .github/workflows/editorial.yml               |  22 ++
+ .github/workflows/pages.yml                   |   5 +-
+ .gitignore                                    |  20 ++
+ .kilo/agents/chief-editor.md                  |   7 +
+ .kilo/agents/content-analyst.md               |   7 +
+ .kilo/agents/editor.md                        |   7 +
+ .kilo/agents/expertise-analyst.md             |   7 +
+ .kilo/agents/researcher.md                    |   7 +
+ .kilo/agents/reviewer_editor.md               |   7 +
+ .kilo/agents/web-designer.md                  |   7 +
+ AGENTS.md                                     |   4 +
+ docs/AGENTS.md                                |   4 +
+ docs/roles/chief-editor.md                    |  25 ++
+ docs/roles/content-analyst.md                 |  25 ++
+ docs/roles/editor.md                          |   4 +
+ docs/roles/expertise-analyst.md               |  25 ++
+ docs/roles/researcher.md                      |  25 ++
+ docs/roles/reviewer.md                        |   4 +
+ docs/roles/web-designer.md                    |   4 +
+ editorial/AGENTS.md                           |  25 ++
+ editorial/INDEX.md                            |  35 ++
+ editorial/README.md                           |  32 ++
+ editorial/acceptance.md                       |  12 +
+ editorial/adapters/chatgpt-work.md            |   9 +
+ editorial/adapters/codex.md                   |   9 +
+ editorial/adapters/kilo.md                    |   9 +
+ editorial/data-contract.md                    |  57 ++++
+ editorial/evidence/automated-checks.json      |  78 +++++
+ editorial/evidence/bundle-ui.json             |  16 +
+ editorial/policy.md                           |   7 +
+ editorial/registry.json                       | 170 ++++++++++
+ editorial/site-release.md                     |   9 +
+ editorial/sources.json                        | 132 ++++++++
+ editorial/templates/analytics.md              |   9 +
+ editorial/templates/audience.json             |   6 +
+ editorial/templates/brief.md                  |  14 +
+ editorial/templates/positioning.json          |   6 +
+ editorial/templates/publication.md            |  14 +
+ editorial/templates/review.md                 |   9 +
+ editorial/templates/rubrics.json              |   6 +
+ editorial/templates/session.md                |  11 +
+ editorial/templates/voice.json                |   6 +
+ editorial/templates/workspace.json            |  10 +
+ package.json                                  |   7 +-
+ scripts/editorial.mjs                         | 316 ++++++++++++++++++
+ scripts/editorial.test.mjs                    | 133 ++++++++
+ scripts/stage-public-site.mjs                 |  93 ++++++
+ 60 files changed, 1837 insertions(+), 5 deletions(-)
+ create mode 100644 .agents/skills/author-interview/SKILL.md
+ create mode 100644 .agents/skills/author-voice/SKILL.md
+ create mode 100644 .agents/skills/channel-adapt/SKILL.md
+ create mode 100644 .agents/skills/editorial-brief/SKILL.md
+ create mode 100644 .agents/skills/editorial-memory/SKILL.md
+ create mode 100644 .agents/skills/expertise-extract/SKILL.md
+ create mode 100644 .agents/skills/fact-provenance/SKILL.md
+ create mode 100644 .agents/skills/publication-analytics/SKILL.md
+ create mode 100644 .agents/skills/semantic-dedup/SKILL.md
+ create mode 100644 .agents/skills/series-manager/SKILL.md
+ create mode 100644 .github/workflows/editorial.yml
+ create mode 100644 .kilo/agents/chief-editor.md
+ create mode 100644 .kilo/agents/content-analyst.md
+ create mode 100644 .kilo/agents/editor.md
+ create mode 100644 .kilo/agents/expertise-analyst.md
+ create mode 100644 .kilo/agents/researcher.md
+ create mode 100644 .kilo/agents/reviewer_editor.md
+ create mode 100644 .kilo/agents/web-designer.md
+ create mode 100644 docs/roles/chief-editor.md
+ create mode 100644 docs/roles/content-analyst.md
+ create mode 100644 docs/roles/expertise-analyst.md
+ create mode 100644 docs/roles/researcher.md
+ create mode 100644 editorial/AGENTS.md
+ create mode 100644 editorial/INDEX.md
+ create mode 100644 editorial/README.md
+ create mode 100644 editorial/acceptance.md
+ create mode 100644 editorial/adapters/chatgpt-work.md
+ create mode 100644 editorial/adapters/codex.md
+ create mode 100644 editorial/adapters/kilo.md
+ create mode 100644 editorial/data-contract.md
+ create mode 100644 editorial/evidence/automated-checks.json
+ create mode 100644 editorial/evidence/bundle-ui.json
+ create mode 100644 editorial/policy.md
+ create mode 100644 editorial/registry.json
+ create mode 100644 editorial/site-release.md
+ create mode 100644 editorial/sources.json
+ create mode 100644 editorial/templates/analytics.md
+ create mode 100644 editorial/templates/audience.json
+ create mode 100644 editorial/templates/brief.md
+ create mode 100644 editorial/templates/positioning.json
+ create mode 100644 editorial/templates/publication.md
+ create mode 100644 editorial/templates/review.md
+ create mode 100644 editorial/templates/rubrics.json
+ create mode 100644 editorial/templates/session.md
+ create mode 100644 editorial/templates/voice.json
+ create mode 100644 editorial/templates/workspace.json
+ create mode 100644 scripts/editorial.mjs
+ create mode 100644 scripts/editorial.test.mjs
+ create mode 100644 scripts/stage-public-site.mjs
+
+diff --git a/.agents/skills/article-reviewer/SKILL.md b/.agents/skills/article-reviewer/SKILL.md
+index 0cbaa68..c7795e5 100644
+--- a/.agents/skills/article-reviewer/SKILL.md
++++ b/.agents/skills/article-reviewer/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: article-reviewer
+-description: Reviews a written Russian or English article/site copy as a critical editor — finds internal contradictions, factual gaps, unsupported claims, structure holes, audience mismatches and broken logic, then proposes concrete fixes. Does not rewrite silently: reports findings, then improves with user consent. Use when the user asks for рецензия, проверить статью, найти противоречия/пробелы, критический разбор текста, or as the QA step after the copywriter skill. Triggers (RU): отрецензируй, проверь статью, найди противоречия, пробелы в тексте, критика текста, что не так со статьей. Triggers (EN): review the article, critique the draft, find contradictions.
++description: "Reviews a written Russian or English article/site copy as a critical editor — finds internal contradictions, factual gaps, unsupported claims, structure holes, audience mismatches and broken logic, then proposes concrete fixes. Does not rewrite silently: reports findings, then improves with user consent. Use when the user asks for рецензия, проверить статью, найти противоречия/пробелы, критический разбор текста, or as the QA step after the copywriter skill. Triggers (RU): отрецензируй, проверь статью, найди противоречия, пробелы в тексте, критика текста, что не так со статьей. Triggers (EN): review the article, critique the draft, find contradictions."
+ ---
+ 
+ # Article Reviewer
+diff --git a/.agents/skills/author-interview/SKILL.md b/.agents/skills/author-interview/SKILL.md
+new file mode 100644
+index 0000000..1b44b7f
+--- /dev/null
++++ b/.agents/skills/author-interview/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: author-interview
++description: "Структурированное интервью с автором. Активировать, когда требуется: Уточнять опыт, позицию или пробелы после извлечения источников."
++---
++
++# Структурированное интервью с автором
++
++## Назначение
++
++Уточнять опыт, позицию или пробелы после извлечения источников. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Уточнять опыт, позицию или пробелы после извлечения источников.
++
++## Входные данные
++
++Тема, известные facts, открытые вопросы и уже полученные ответы.
++
++## Алгоритм
++
++1. Прочитать checkpoint и вопросы, не задавать отвеченные снова.
++2. Сформулировать до трёх вопросов за раунд: событие, личное решение, основание результата.
++3. Попросить контрпример/ограничение; для числа уточнить период и базу.
++4. Зафиксировать ответ дословно только в приватном источнике с датой; создать fact со статусом author_reported.
++5. Вернуть краткую интерпретацию на подтверждение; не считать молчание согласием.
++
++## Выходные артефакты
++
++Приватный протокол интервью, facts, незакрытые вопросы. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не вытягивать имена клиентов, секреты и персональные данные; предложить обезличивание.
++
++## Критерии качества
++
++Ответ отделён от интерпретации; каждый следующий вопрос закрывает конкретный пробел.
+diff --git a/.agents/skills/author-voice/SKILL.md b/.agents/skills/author-voice/SKILL.md
+new file mode 100644
+index 0000000..3eba2e9
+--- /dev/null
++++ b/.agents/skills/author-voice/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: author-voice
++description: "Модель авторского голоса. Активировать, когда требуется: Создавать или применять модель голоса по согласованным авторским образцам и правкам."
++---
++
++# Модель авторского голоса
++
++## Назначение
++
++Создавать или применять модель голоса по согласованным авторским образцам и правкам. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Создавать или применять модель голоса по согласованным авторским образцам и правкам.
++
++## Входные данные
++
++Образцы с авторством и revision, voice model, канал, замечания автора.
++
++## Алгоритм
++
++1. Выбрать авторские одобренные образцы; AI-черновик не считать голосом автора.
++2. Выделить лексику, ритм, лицо, аргументацию и нежелательные обороты, для каждого — пример/источник.
++3. Записать наблюдения как hypothesis; изменения правил оформить memory proposal.
++4. Применить подтверждённые правила к черновику после copywriter; затем humanizer и article-reviewer по каноническому конвейеру.
++5. Проверить, что стилистическая правка не изменила факты.
++
++## Выходные артефакты
++
++Private voice model с evidence, confidence, scope, status; предложения памяти. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не имитировать неустановленный личный опыт. Не утверждать модель и не менять карьерный канон автоматически.
++
++## Критерии качества
++
++Есть происхождение правил; голос различается по каналу; факты и оговорки сохранены.
+diff --git a/.agents/skills/channel-adapt/SKILL.md b/.agents/skills/channel-adapt/SKILL.md
+new file mode 100644
+index 0000000..23d9355
+--- /dev/null
++++ b/.agents/skills/channel-adapt/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: channel-adapt
++description: "Адаптация Habr и VC под Telegram. Активировать, когда требуется: Переносить утверждённый материал между Telegram, Habr и VC; готовить дизайн публикации."
++---
++
++# Адаптация Habr и VC под Telegram
++
++## Назначение
++
++Переносить утверждённый материал между Telegram, Habr и VC; готовить дизайн публикации. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Переносить утверждённый материал между Telegram, Habr и VC; готовить дизайн публикации.
++
++## Входные данные
++
++Исходный материал с revision, claim map, цель канала, voice model.
++
++## Алгоритм
++
++1. Сохранить исходный publication ID в adaptation_of, завести новый ID для варианта.
++2. Для Telegram выделить один вывод и практический эпизод; длинный аргумент разбить на согласованную серию.
++3. Для Habr сохранить метод, технические ограничения и воспроизводимость; для VC — управленческое решение и экономические допущения. Это стартовые гипотезы формата, не требования площадок.
++4. Перенести источники и оговорки вместе с тезисами; сокращение не должно усиливать обещание.
++5. Дизайнеру передать только текущую согласованную версию, визуальный бриф, alt и источник/права на ресурсы. Проверить предпросмотр канала, ссылки и читабельность.
++
++## Выходные артефакты
++
++Private версия текста, claim map, дизайн-бриф и preview evidence. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не выдумывать ограничения платформ; при необходимости проверить актуальные правила. Не изменять исходник молча.
++
++## Критерии качества
++
++Понятно, что нового даёт вариант; факты прослеживаются; иллюстрации не выданы за доказательства.
+diff --git a/.agents/skills/copywriter/SKILL.md b/.agents/skills/copywriter/SKILL.md
+index 9a29f48..f48cf94 100644
+--- a/.agents/skills/copywriter/SKILL.md
++++ b/.agents/skills/copywriter/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: copywriter
+-description: Writes and rewrites Russian marketing, portfolio and expert articles for this site — case notes, blog posts, landing copy, section texts, email copy. Plans structure from facts and audience, drafts, then hands off to humanizer for polish and reviewer for fact/consistency check. Use when the user asks to write an article, пост, кейс, текст страницы, заголовок, оффер, or expand a brief into full copy. Triggers (RU): напиши статью, напиши текст, сделай пост, раскрой тему, черновик статьи, продающий текст, описание кейса. Triggers (EN): write an article, draft a post, landing copy, write section text.
++description: "Writes and rewrites Russian marketing, portfolio and expert articles for this site — case notes, blog posts, landing copy, section texts, email copy. Plans structure from facts and audience, drafts, then hands off to humanizer for polish and reviewer for fact/consistency check. Use when the user asks to write an article, пост, кейс, текст страницы, заголовок, оффер, or expand a brief into full copy. Triggers (RU): напиши статью, напиши текст, сделай пост, раскрой тему, черновик статьи, продающий текст, описание кейса. Triggers (EN): write an article, draft a post, landing copy, write section text."
+ ---
+ 
+ # Copywriter
+diff --git a/.agents/skills/editorial-brief/SKILL.md b/.agents/skills/editorial-brief/SKILL.md
+new file mode 100644
+index 0000000..a7dbc82
+--- /dev/null
++++ b/.agents/skills/editorial-brief/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: editorial-brief
++description: "Формирование редакционных заданий. Активировать, когда требуется: Начинать производство публикации, делегировать или принимать материал."
++---
++
++# Формирование редакционных заданий
++
++## Назначение
++
++Начинать производство публикации, делегировать или принимать материал. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Начинать производство публикации, делегировать или принимать материал.
++
++## Входные данные
++
++Запрос владельца, цель, audience/positioning, sources, серия и available tools.
++
++## Алгоритм
++
++1. Выбрать publication ID; обозначить confirmed и hypothesis во вводных.
++2. Указать reader_problem, thesis, novel_angle, channel, источники, claims и ограничения раскрытия.
++3. Назначить исполнителя и отдельного ревьюера, write_set, dependencies и критерии приёмки.
++4. Установить объём и формат по запросу; не превращать неизвестные сведения в требования.
++5. Сохранить brief; route вернуть роли по registry. После черновика пройти copywriter → humanizer → article-reviewer.
++
++## Выходные артефакты
++
++Item с brief, route, критерии, evidence-пути и checkpoint. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не смешивать согласование текста с публикацией. Не запускать конфликтующие записи параллельно.
++
++## Критерии качества
++
++Задание выполнимо без истории чата; проверяемые критерии и точный write_set присутствуют.
+diff --git a/.agents/skills/editorial-memory/SKILL.md b/.agents/skills/editorial-memory/SKILL.md
+new file mode 100644
+index 0000000..eb34d31
+--- /dev/null
++++ b/.agents/skills/editorial-memory/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: editorial-memory
++description: "Управление редакционной памятью. Активировать, когда требуется: Фиксировать замечание автора, решение, checkpoint или восстанавливать редакционную сессию."
++---
++
++# Управление редакционной памятью
++
++## Назначение
++
++Фиксировать замечание автора, решение, checkpoint или восстанавливать редакционную сессию. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Фиксировать замечание автора, решение, checkpoint или восстанавливать редакционную сессию.
++
++## Входные данные
++
++Замечание с источником/датой, текущая модель, checkpoint и scope.
++
++## Алгоритм
++
++1. Запустить context; перечитать относящиеся к задаче источники и checkpoint.
++2. Отделить локальную правку текста от общего правила; предложить scope и контрпример.
++3. Выполнить memory-propose с source_id: результат остаётся proposed.
++4. После явного решения владельца вручную записать decision и status accepted/rejected; не менять общую модель по одному замечанию.
++5. Перед завершением сохранить goal, assignments, write_sets, completed, blockers, next_action, versions в sessions; обновить index.
++
++## Выходные артефакты
++
++Private memory proposal, decision, session checkpoint, индекс. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не сохранять частный опыт в публичный Git. Не заявлять персистентность без фактической записи в подключённое хранилище.
++
++## Критерии качества
++
++Новая сессия продолжает по артефактам; подтверждение привязано к правилу и scope; устаревшие правила superseded.
+diff --git a/.agents/skills/expertise-extract/SKILL.md b/.agents/skills/expertise-extract/SKILL.md
+new file mode 100644
+index 0000000..b9b95bd
+--- /dev/null
++++ b/.agents/skills/expertise-extract/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: expertise-extract
++description: "Извлечение профессиональной экспертизы автора. Активировать, когда требуется: Разбирать профессиональный кейс, новый опыт или материал интервью."
++---
++
++# Извлечение профессиональной экспертизы автора
++
++## Назначение
++
++Разбирать профессиональный кейс, новый опыт или материал интервью. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Разбирать профессиональный кейс, новый опыт или материал интервью.
++
++## Входные данные
++
++Кейс с locator и revision; вопрос, ограничения раскрытия.
++
++## Алгоритм
++
++1. Отделить личные действия от действий команды и обзора чужого опыта.
++2. Извлечь контекст → решение → попытка → ограничение → результат; сохранить locator на каждый тезис.
++3. Привязать численные результаты к периоду, базе сравнения и единицам; отсутствие данных оставить пробелом.
++4. Создать facts с claim, evidence и status; конфликты вернуть исследователю.
++5. Предложить темы публикаций с novel_angle; не создавать черновик без брифа.
++
++## Выходные артефакты
++
++Карточки facts; источники sources; вопросы интервью. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не читать не относящиеся к задаче закрытые документы. Не считать маркетинговое описание независимым доказательством.
++
++## Критерии качества
++
++По каждой карточке можно найти исходный фрагмент; пробелы не заменены догадками.
+diff --git a/.agents/skills/fact-provenance/SKILL.md b/.agents/skills/fact-provenance/SKILL.md
+new file mode 100644
+index 0000000..08216ee
+--- /dev/null
++++ b/.agents/skills/fact-provenance/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: fact-provenance
++description: "Проверка фактологии и происхождения утверждений. Активировать, когда требуется: Проверять число, цитату, опыт автора, спорный тезис или готовность текста к ревью."
++---
++
++# Проверка фактологии и происхождения утверждений
++
++## Назначение
++
++Проверять число, цитату, опыт автора, спорный тезис или готовность текста к ревью. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Проверять число, цитату, опыт автора, спорный тезис или готовность текста к ревью.
++
++## Входные данные
++
++Текст с claims; sources и facts; политика раскрытия.
++
++## Алгоритм
++
++1. Разметить все проверяемые утверждения идентификаторами facts; мнения явно отделить.
++2. Открыть первоисточник, сохранить locator, revision, дату проверки и evidence.
++3. Проверить единицы, базу, период, личный вклад и расхождения; назначить verified, author_reported, hypothesis, disputed или rejected.
++4. Отделить допустимость раскрытия от истинности: public source не означает publishable.
++5. Перед review каждое factual claim должно ссылаться на verified/author_reported fact; независимое ревью проверяет достаточность доказательств, которых валидатор семантически не понимает.
++
++## Выходные артефакты
++
++Facts, findings, вопросы и рекомендации исправления. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не выдавать слова автора за внешнюю проверку. Не читать секреты без задачи. Не публиковать disputed/hypothesis как факт.
++
++## Критерии качества
++
++Нет неподкреплённых утверждений; источник подтверждает именно формулировку; источники не устарели для задачи.
+diff --git a/.agents/skills/humanizer/SKILL.md b/.agents/skills/humanizer/SKILL.md
+index 93baf18..85cf0cf 100644
+--- a/.agents/skills/humanizer/SKILL.md
++++ b/.agents/skills/humanizer/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: humanizer
+-description: Rewrites Russian or English text so it reads as written by a real person: removes AI-style clichés, bureaucratic padding (канцелярит), hollow intensifiers and formulaic structure while preserving facts, meaning and authorial voice. Use when the user asks to humanize, "очеловечить", soften, de-AI, rewrite naturally, make text less robotic, or as the final polishing step after the copywriter skill produces a draft. Triggers (RU): очеловечи, сделай текст живым, убери ИИ-стиль, менее формально, человеческим языком, причешешь текст. Triggers (EN): humanize, de-AI, make it sound human, natural rewrite.
++description: "Rewrites Russian or English text so it reads as written by a real person: removes AI-style clichés, bureaucratic padding (канцелярит), hollow intensifiers and formulaic structure while preserving facts, meaning and authorial voice. Use when the user asks to humanize, \"очеловечить\", soften, de-AI, rewrite naturally, make text less robotic, or as the final polishing step after the copywriter skill produces a draft. Triggers (RU): очеловечи, сделай текст живым, убери ИИ-стиль, менее формально, человеческим языком, причешешь текст. Triggers (EN): humanize, de-AI, make it sound human, natural rewrite."
+ ---
+ 
+ # Humanizer
+diff --git a/.agents/skills/publication-analytics/SKILL.md b/.agents/skills/publication-analytics/SKILL.md
+new file mode 100644
+index 0000000..d10f661
+--- /dev/null
++++ b/.agents/skills/publication-analytics/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: publication-analytics
++description: "Анализ эффективности публикаций. Активировать, когда требуется: Разбирать предоставленную статистику канала или результаты серии."
++---
++
++# Анализ эффективности публикаций
++
++## Назначение
++
++Разбирать предоставленную статистику канала или результаты серии. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Разбирать предоставленную статистику канала или результаты серии.
++
++## Входные данные
++
++Items с публикационными URL, metrics с источником и observation_window, цель.
++
++## Алгоритм
++
++1. Проверить источник данных, определения метрик и сопоставимость окон.
++2. Сопоставить чтения, реакции, переходы и целевые действия с целью; отсутствующее оставить unknown.
++3. Сравнивать только сопоставимые публикации; малую выборку и внешние факторы отметить.
++4. Отделить наблюдение от причинного объяснения; сформировать один проверяемый следующий эксперимент.
++5. Передать владельцу предложение, не менять план или positioning автоматически.
++
++## Выходные артефакты
++
++Private аналитическая запись, эксперимент, предложения решений. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не подключать платные сервисы и не собирать персональные данные читателей автоматически. Нет данных — NOT RUN.
++
++## Критерии качества
++
++Вывод воспроизводим из указанных данных; нет выдуманных показателей или причинности.
+diff --git a/.agents/skills/semantic-dedup/SKILL.md b/.agents/skills/semantic-dedup/SKILL.md
+new file mode 100644
+index 0000000..b4c273a
+--- /dev/null
++++ b/.agents/skills/semantic-dedup/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: semantic-dedup
++description: "Контроль смысловых дублей. Активировать, когда требуется: Добавлять идею, эпизод серии, адаптацию или проводить независимое ревью повтора."
++---
++
++# Контроль смысловых дублей
++
++## Назначение
++
++Добавлять идею, эпизод серии, адаптацию или проводить независимое ревью повтора. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Добавлять идею, эпизод серии, адаптацию или проводить независимое ревью повтора.
++
++## Входные данные
++
++Thesis, audience, reader_problem, novel_angle, items и архив.
++
++## Алгоритм
++
++1. Запустить validate: точный повтор normalized thesis+channel блокируется; совпадения thesis между каналами возвращаются кандидатами.
++2. Сравнить смысл: вопрос читателя, аргумент, пример, вывод; разные заголовки не доказывают уникальность.
++3. Отличить повтор, развитие и channel adaptation; для последней проверить adaptation_of.
++4. Записать duplicate_check с checked_ids, verdict, reason и reviewer.
++5. Повтор остановить до нового угла; легитимную адаптацию явно связать с оригиналом.
++
++## Выходные артефакты
++
++Дедуп-отчёт, решение main editor, обновлённый novel_angle. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Лексическая проверка — только фильтр, семантический вывод делает агент. Не объявлять отсутствие повторов без сверки архива.
++
++## Критерии качества
++
++Все кандидаты разобраны; разрешённый повтор имеет цель и связь; архив сравнения указан.
+diff --git a/.agents/skills/series-manager/SKILL.md b/.agents/skills/series-manager/SKILL.md
+new file mode 100644
+index 0000000..f13ce18
+--- /dev/null
++++ b/.agents/skills/series-manager/SKILL.md
+@@ -0,0 +1,38 @@
++---
++name: series-manager
++description: "Управление связанными сериями публикаций. Активировать, когда требуется: Планировать серию, продолжение или порядок связанных публикаций."
++---
++
++# Управление связанными сериями публикаций
++
++## Назначение
++
++Планировать серию, продолжение или порядок связанных публикаций. Применять [редакционный протокол](../../../editorial/AGENTS.md) и [контракт данных](../../../editorial/data-contract.md).
++
++## Условия активации
++
++Планировать серию, продолжение или порядок связанных публикаций.
++
++## Входные данные
++
++Цель, аудитория, банк идей, items, series, дедуп-отчёт.
++
++## Алгоритм
++
++1. Определить один вопрос серии и результат для читателя.
++2. Для каждого эпизода задать отдельный тезис, prerequisites и novel_angle.
++3. Сверить смысловые повторы с опубликованными и запланированными материалами.
++4. Назначить publication ID, series_id, эпизод и связи; все ID уникальны.
++5. Зафиксировать контент-план как предложение с датами только из поручения; после метрик предложить пересмотр.
++
++## Выходные артефакты
++
++Series registry, идеи и контент-план в items. Рабочие артефакты сохранять только в подключённый private root; публичные шаблоны не заполнять.
++
++## Ограничения
++
++Не назначать выдуманные даты и обещания владельца. Не публиковать автоматически.
++
++## Критерии качества
++
++Эпизод понятен отдельно; порядок имеет основание; нет циклов и повторов эпизодов.
+diff --git a/.github/workflows/editorial.yml b/.github/workflows/editorial.yml
+new file mode 100644
+index 0000000..8aa4140
+--- /dev/null
++++ b/.github/workflows/editorial.yml
+@@ -0,0 +1,22 @@
++name: Editorial harness checks
++on:
++  pull_request:
++    branches: [main]
++  push:
++    branches: [editorial/harness-init]
++  workflow_dispatch:
++permissions:
++  contents: read
++jobs:
++  harness:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
++      - uses: actions/setup-node@v6
++        with:
++          node-version: '24'
++      - run: npm run editorial:check
++      - run: npm run editorial:test
++      - run: npm run site:stage
++      - run: npm run site:check
++      - run: npm run bundle:verify
+diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml
+index 40773c6..6904d3c 100644
+--- a/.github/workflows/pages.yml
++++ b/.github/workflows/pages.yml
+@@ -24,10 +24,13 @@ jobs:
+       - name: Verify career download bundle
+         run: python3 scripts/sync-career-bundle.py --verify
+ 
++      - name: Stage and verify public site
++        run: node scripts/stage-public-site.mjs
++
+       - name: Upload Pages artifact
+         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+         with:
+-          path: .
++          path: dist/site
+ 
+   deploy:
+     needs: build
+diff --git a/.gitignore b/.gitignore
+index 7ff92e5..a038ff9 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -81,3 +81,23 @@ networking/
+ .gitignore
+ .playwright-mcp/article-v2-mobile-diagram.png
+ .playwright-mcp/article-v2-mobile.png
++
++# Track only safe Kilo role registrations, never local runtime state.
++!.kilo/
++.kilo/*
++!.kilo/agents/
++.kilo/agents/*
++!.kilo/agents/chief-editor.md
++!.kilo/agents/expertise-analyst.md
++!.kilo/agents/researcher.md
++!.kilo/agents/editor.md
++!.kilo/agents/reviewer_editor.md
++!.kilo/agents/web-designer.md
++!.kilo/agents/content-analyst.md
++
++# Emergency guard; real editorial data MUST live outside this repository.
++/editorial-private/
++/.editorial-private/
++/editorial/data/
++/editorial/runtime/
++/editorial/drafts/
+diff --git a/.kilo/agents/chief-editor.md b/.kilo/agents/chief-editor.md
+new file mode 100644
+index 0000000..f4e771d
+--- /dev/null
++++ b/.kilo/agents/chief-editor.md
+@@ -0,0 +1,7 @@
++---
++name: chief-editor
++description: Load the canonical chief-editor role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/chief-editor.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/.kilo/agents/content-analyst.md b/.kilo/agents/content-analyst.md
+new file mode 100644
+index 0000000..4937e67
+--- /dev/null
++++ b/.kilo/agents/content-analyst.md
+@@ -0,0 +1,7 @@
++---
++name: content-analyst
++description: Load the canonical content-analyst role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/content-analyst.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/.kilo/agents/editor.md b/.kilo/agents/editor.md
+new file mode 100644
+index 0000000..f10c3e2
+--- /dev/null
++++ b/.kilo/agents/editor.md
+@@ -0,0 +1,7 @@
++---
++name: editor
++description: Load the canonical editor role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/editor.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/.kilo/agents/expertise-analyst.md b/.kilo/agents/expertise-analyst.md
+new file mode 100644
+index 0000000..13bebb7
+--- /dev/null
++++ b/.kilo/agents/expertise-analyst.md
+@@ -0,0 +1,7 @@
++---
++name: expertise-analyst
++description: Load the canonical expertise-analyst role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/expertise-analyst.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/.kilo/agents/researcher.md b/.kilo/agents/researcher.md
+new file mode 100644
+index 0000000..65c9d7b
+--- /dev/null
++++ b/.kilo/agents/researcher.md
+@@ -0,0 +1,7 @@
++---
++name: researcher
++description: Load the canonical researcher role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/researcher.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/.kilo/agents/reviewer_editor.md b/.kilo/agents/reviewer_editor.md
+new file mode 100644
+index 0000000..676ed50
+--- /dev/null
++++ b/.kilo/agents/reviewer_editor.md
+@@ -0,0 +1,7 @@
++---
++name: reviewer
++description: Load the canonical reviewer role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/reviewer.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/.kilo/agents/web-designer.md b/.kilo/agents/web-designer.md
+new file mode 100644
+index 0000000..2434bc5
+--- /dev/null
++++ b/.kilo/agents/web-designer.md
+@@ -0,0 +1,7 @@
++---
++name: web-designer
++description: Load the canonical web-designer role for the current task.
++mode: all
++---
++
++Read and follow `AGENTS.md`, applicable nested instructions, and `docs/roles/web-designer.md`. Resolve current task, sources and write scope there. Do not copy role instructions into this registration.
+diff --git a/AGENTS.md b/AGENTS.md
+index f62ecdc..d15fd0e 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -80,3 +80,7 @@ Numbered rules, scope modes, marketing file list, and the master-campaign invari
+ - Marketing references: `.agents/skills/yandex-project-context/SKILL.md` → Marketing References
+ - neuro-tutor (separate landing/counter, not this site): `landing/neuro-tutor-context.md`
+ - Yandex API access patterns: `.agents/skills/yandex-project-context/references/api-access.md`
++
++## Editorial production (Telegram, Habr, VC)
++
++When asked for «Главный редактор», a publication series, author expertise extraction, editorial planning, memory or analytics, read `editorial/AGENTS.md` and `editorial/registry.json`, then `docs/roles/chief-editor.md` or the explicitly requested role. Existing editor, reviewer and web-designer remain canonical. Working editorial data belong outside this public repository; do not enrich public career files with confidential input. The public source map is `editorial/sources.json`. Restore private context before production; lack of storage does not authorize public drafts.
+diff --git a/docs/AGENTS.md b/docs/AGENTS.md
+index 8f5779b..4491878 100644
+--- a/docs/AGENTS.md
++++ b/docs/AGENTS.md
+@@ -37,3 +37,7 @@ See `package.json` scripts and `README.md` for full details. Quick reference:
+ - Husky pre-commit hook runs `npm run lint:css` on SCSS/CSS files. If you bypass it with `--no-verify`, remember to lint manually.
+ - `assets/css/main.css` is a compiled output — never edit it directly; edit SCSS files in `assets/scss/` instead.
+ - The curs sub-project has its own `node_modules` and `package.json`; dependencies must be installed separately.
++
++## Editorial infrastructure
++
++Editorial production is routed by `editorial/AGENTS.md` and `editorial/registry.json` (paths from repository root). Canonical roles remain `docs/roles/`; registrations only point to those files. New tooling uses built-in Node.js libraries. Run `npm run editorial:check`, `npm run editorial:test` and `npm run site:stage` for harness changes. Private data stay outside the checkout. The legacy SCSS `npm run build` is separate from the current static artifact staging; see `editorial/site-release.md`.
+diff --git a/docs/roles/chief-editor.md b/docs/roles/chief-editor.md
+new file mode 100644
+index 0000000..4d3ae05
+--- /dev/null
++++ b/docs/roles/chief-editor.md
+@@ -0,0 +1,25 @@
++# Главный редактор
++
++## Назначение
++
++Оркестрировать выпуск: восстановить контекст, выбрать исполнителей через реестр, собрать задания, принять evidence и передать владельцу точную версию.
++
++## Вход и выход
++
++Вход: Бриф, состояния публикаций, источники, доступные инструменты.
++Выход: Задания, назначения, checkpoint, список блокеров.
++
++## Работа
++
++1. Прочитать применимые AGENTS.md и [редакционный протокол](../../editorial/AGENTS.md). Восстановить private checkpoint командой context; отсутствие хранилища обозначить как ограничение.
++2. Найти свою регистрацию и skills в [реестре](../../editorial/registry.json). Загрузить только навыки задачи и относящиеся к ней источники.
++3. Передать главному редактору результат с путями, версией входов, evidence, открытыми вопросами и следующим действием. Хранить данные только в private root.
++4. Главному редактору: route выбирает исполнителей; назначить одного писателя на артефакт и независимого ревьюера на другую сессию. Разделить задания по write-set; конфликтующие изменения интегрировать последовательно. При недоступности делегирования выполнить последовательные этапы, пометив независимое ревью NOT RUN.
++
++## Границы
++
++Не писать за независимого ревьюера; не утверждать голос автора и не публиковать. Отчёт о ревью не равен согласованию публикации владельцем. Согласованные правила и полномочия определяет редакционный протокол; роль их не дублирует.
++
++## Приёмка
++
++Все входы прослеживаются до источников; результат соответствует заданию; статус и следующее действие записаны; ограничения сообщены явно.
+diff --git a/docs/roles/content-analyst.md b/docs/roles/content-analyst.md
+new file mode 100644
+index 0000000..b451e41
+--- /dev/null
++++ b/docs/roles/content-analyst.md
+@@ -0,0 +1,25 @@
++# Контент-аналитик
++
++## Назначение
++
++Сопоставлять публикации и серии, выявлять повторы, оценивать результаты по данным владельца.
++
++## Вход и выход
++
++Вход: Реестр публикаций, окна наблюдений, цели, агрегированные метрики.
++Выход: Кандидаты дублей, анализ ограничений и предложения следующего эксперимента.
++
++## Работа
++
++1. Прочитать применимые AGENTS.md и [редакционный протокол](../../editorial/AGENTS.md). Восстановить private checkpoint командой context; отсутствие хранилища обозначить как ограничение.
++2. Найти свою регистрацию и skills в [реестре](../../editorial/registry.json). Загрузить только навыки задачи и относящиеся к ней источники.
++3. Передать главному редактору результат с путями, версией входов, evidence, открытыми вопросами и следующим действием. Хранить данные только в private root.
++4. Главному редактору: route выбирает исполнителей; назначить одного писателя на артефакт и независимого ревьюера на другую сессию. Разделить задания по write-set; конфликтующие изменения интегрировать последовательно. При недоступности делегирования выполнить последовательные этапы, пометив независимое ревью NOT RUN.
++
++## Границы
++
++Не выдумывать охваты/подписчиков/конверсии, не выдавать корреляцию за причинность, не менять стратегию автоматически. Отчёт о ревью не равен согласованию публикации владельцем. Согласованные правила и полномочия определяет редакционный протокол; роль их не дублирует.
++
++## Приёмка
++
++Все входы прослеживаются до источников; результат соответствует заданию; статус и следующее действие записаны; ограничения сообщены явно.
+diff --git a/docs/roles/editor.md b/docs/roles/editor.md
+index df9391f..2805421 100644
+--- a/docs/roles/editor.md
++++ b/docs/roles/editor.md
+@@ -34,3 +34,7 @@
+ ## Критерий готовности
+ 
+ Читатель понимает проблему, решения автора, основания выводов и ограничения результата. Заголовок соответствует содержанию. Факты имеют источники или явно требуют уточнения. Согласованные автором формулировки сохранены, а итоговая рецензия отделена от предложений переписать текст.
++
++## Редакционный контур
++
++Для связанных публикаций Telegram, Habr и VC прочитать [локальный протокол](../../editorial/AGENTS.md) и свою запись в [реестре ролей и навыков](../../editorial/registry.json). Переиспользовать навыки editorial-brief, author-voice, channel-adapt, fact-provenance. Каноническая роль сохраняется здесь; регистрация Kilo и адаптеры содержат только ссылки. Черновики и отчёты сохранять вне публичного репозитория.
+diff --git a/docs/roles/expertise-analyst.md b/docs/roles/expertise-analyst.md
+new file mode 100644
+index 0000000..47ada56
+--- /dev/null
++++ b/docs/roles/expertise-analyst.md
+@@ -0,0 +1,25 @@
++# Аналитик профессиональной экспертизы
++
++## Назначение
++
++Извлекать из кейсов личные решения автора, ограничения и проверяемые результаты; интервьюировать по реальным пробелам.
++
++## Вход и выход
++
++Вход: Кейс, реестр источников, вопрос редактора.
++Выход: Карточки экспертизы в facts, вопросы интервью, provenance.
++
++## Работа
++
++1. Прочитать применимые AGENTS.md и [редакционный протокол](../../editorial/AGENTS.md). Восстановить private checkpoint командой context; отсутствие хранилища обозначить как ограничение.
++2. Найти свою регистрацию и skills в [реестре](../../editorial/registry.json). Загрузить только навыки задачи и относящиеся к ней источники.
++3. Передать главному редактору результат с путями, версией входов, evidence, открытыми вопросами и следующим действием. Хранить данные только в private root.
++4. Главному редактору: route выбирает исполнителей; назначить одного писателя на артефакт и независимого ревьюера на другую сессию. Разделить задания по write-set; конфликтующие изменения интегрировать последовательно. При недоступности делегирования выполнить последовательные этапы, пометив независимое ревью NOT RUN.
++
++## Границы
++
++Не приписывать автору мировой кейс или результат команды без основания; не повышать self-report до независимой проверки. Отчёт о ревью не равен согласованию публикации владельцем. Согласованные правила и полномочия определяет редакционный протокол; роль их не дублирует.
++
++## Приёмка
++
++Все входы прослеживаются до источников; результат соответствует заданию; статус и следующее действие записаны; ограничения сообщены явно.
+diff --git a/docs/roles/researcher.md b/docs/roles/researcher.md
+new file mode 100644
+index 0000000..8e47d9d
+--- /dev/null
++++ b/docs/roles/researcher.md
+@@ -0,0 +1,25 @@
++# Исследователь и фактчекер
++
++## Назначение
++
++Находить первоисточники, проверять цитаты, числа, даты, границы причинности и актуальность.
++
++## Вход и выход
++
++Вход: Тезисы, claims, источники и ограничения раскрытия.
++Выход: Реестр facts со статусами и evidence; расхождения и вопросы.
++
++## Работа
++
++1. Прочитать применимые AGENTS.md и [редакционный протокол](../../editorial/AGENTS.md). Восстановить private checkpoint командой context; отсутствие хранилища обозначить как ограничение.
++2. Найти свою регистрацию и skills в [реестре](../../editorial/registry.json). Загрузить только навыки задачи и относящиеся к ней источники.
++3. Передать главному редактору результат с путями, версией входов, evidence, открытыми вопросами и следующим действием. Хранить данные только в private root.
++4. Главному редактору: route выбирает исполнителей; назначить одного писателя на артефакт и независимого ревьюера на другую сессию. Разделить задания по write-set; конфликтующие изменения интегрировать последовательно. При недоступности делегирования выполнить последовательные этапы, пометив независимое ревью NOT RUN.
++
++## Границы
++
++Не переписывать позицию автора и не согласовывать публикацию; интернет-источник не доказывает личный опыт. Отчёт о ревью не равен согласованию публикации владельцем. Согласованные правила и полномочия определяет редакционный протокол; роль их не дублирует.
++
++## Приёмка
++
++Все входы прослеживаются до источников; результат соответствует заданию; статус и следующее действие записаны; ограничения сообщены явно.
+diff --git a/docs/roles/reviewer.md b/docs/roles/reviewer.md
+index 0b2f3d4..7ac44d3 100644
+--- a/docs/roles/reviewer.md
++++ b/docs/roles/reviewer.md
+@@ -39,3 +39,7 @@
+ Возвращай редактору список замечаний с идентификаторами и условиями их закрытия. В режиме субагента включай в ответ ограничения и спорные места: вызывающий агент должен видеть их вместе с вердиктом.
+ 
+ Не меняй статью и не публикуй её в рамках ревью. Предлагай варианты исправлений в отчёте; редактор применяет одобренные автором изменения. При повторной проверке сверяй фактический diff, присваивай замечаниям статусы «исправлено», «частично исправлено», «не исправлено» или «снято с обоснованием» и проверяй затронутые места на новые ошибки. Не называй результат независимым ревью, если проверял собственную редакцию в той же роли.
++
++## Редакционный контур
++
++Для связанных публикаций Telegram, Habr и VC прочитать [локальный протокол](../../editorial/AGENTS.md) и свою запись в [реестре ролей и навыков](../../editorial/registry.json). Переиспользовать навыки fact-provenance, semantic-dedup. Каноническая роль сохраняется здесь; регистрация Kilo и адаптеры содержат только ссылки. Черновики и отчёты сохранять вне публичного репозитория.
+diff --git a/docs/roles/web-designer.md b/docs/roles/web-designer.md
+index 8e7a2ac..396ca0e 100644
+--- a/docs/roles/web-designer.md
++++ b/docs/roles/web-designer.md
+@@ -47,3 +47,7 @@
+ 7. Верни готовый результат: что изменено, пути файлов или доступное превью, что проверено и что осталось непроверенным. Не утверждай, что просмотрел страницу, если браузер был недоступен.
+ 
+ Публикация определяется отдельным поручением и уже выданными разрешениями; создание роли само по себе не является поручением изменить или опубликовать сайт.
++
++## Редакционный контур
++
++Для связанных публикаций Telegram, Habr и VC прочитать [локальный протокол](../../editorial/AGENTS.md) и свою запись в [реестре ролей и навыков](../../editorial/registry.json). Переиспользовать навыки channel-adapt. Каноническая роль сохраняется здесь; регистрация Kilo и адаптеры содержат только ссылки. Черновики и отчёты сохранять вне публичного репозитория.
+diff --git a/editorial/AGENTS.md b/editorial/AGENTS.md
+new file mode 100644
+index 0000000..0ab3344
+--- /dev/null
++++ b/editorial/AGENTS.md
+@@ -0,0 +1,25 @@
++# Редакционная предметная область
++
++## Вход в сессию
++
++Прочитать корневой AGENTS.md, docs/AGENTS.md, этот файл, [README](README.md), [контракт данных](data-contract.md), затем [registry](registry.json), выбранную каноническую роль и только нужные skills. Для фактов автора использовать правила раскрытия и актуальность источников из [source map](sources.json). Если есть конфликты, прямое актуальное поручение владельца выше; слова автора остаются author_reported, а разрешение на раскрытие проверяется отдельно. docs/resume.md устарел — не использовать как положительное подтверждение.
++
++Запустить `node scripts/editorial.mjs context --private-root /absolute/outside/repository` из корня репозитория. Если private root недоступен, продолжать безопасную инфраструктурную работу; содержательное производство пометить NOT RUN. Не подменять отсутствие памяти воспоминаниями модели.
++
++## Данные и конфиденциальность
++
++Этот репозиторий публичный. Здесь только инструкции, инструменты, безопасная карта путей и пустые шаблоны. Рабочие черновики, интервью, брифы, контент-план, непубличные метрики, approvals и память — во внешнем `EDITORIAL_PRIVATE_ROOT`. Запрещены private root внутри checkout, симлинки в public export и запись приватных данных в публичные логи/PR/коммиты. `.gitignore` — страховка, не хранилище. Приватный репозиторий создаётся только отдельным решением владельца. Файл внутри уже публичного Git не становится разрешённым к повторному раскрытию; старые нарушения фиксировать без копирования.
++
++## Оркестрация и запись
++
++Главный редактор маршрутизирует задачи по registry, выдаёт бриф и назначает единственного писателя на каждый артефакт. Независимые чтения/исследования выполнять параллельно при доступном делегировании. Записи data.json защищаются общей атомарной блокировкой `.write-lock`; ручные правки и агенты обязаны брать ту же блокировку через lock/unlock. В checkpoint указать assignments и write_sets, включая артефакты вне data.json; непересекающиеся write_sets разрешают параллельность. Перед записью перечитать версию, сохранить чужие изменения; устаревший результат отправить на повторную интеграцию. Автоматически не снимать чужую блокировку: проверить живую сессию и согласовать восстановление с оркестратором.
++
++## Производство и полномочия
++
++Реестр — единственный источник маршрутизации, переходов и связей ролей. Канонические роли в docs/roles/, skills в .agents/skills/. Редактор выполняет Copywriter → Humanizer → Article Reviewer; независимый ревьюер проверяет версию, которую не писал. Если отдельного исполнителя нет, сообщить NOT RUN independent review, не выдавать self-review за независимый. Замечания ревьюера исправлять в рамках уже выданного владельцем поручения; новое смысловое решение выносить на согласование. Автономно устранять операционные проблемы в пределах полномочий.
++
++Текстовые factual claims должны содержать маркеры `[[fact:ID]]` и записи claims; мнения обозначать явно. Исследователь отвечает за доказательства; редактор — за смысл и голос; дизайнер — за визуальную подачу; ревьюер — за независимый вердикт; главный редактор — за интеграцию. Агент не может одобрить публикацию вместо владельца. Новое замечание создаёт memory proposal, не принятое общее правило.
++
++## Выпуск и завершение
++
++Публикации нет без явного согласования владельцем точного content_hash и канала. Статус approved не публикует материал. Published только после отдельного действия владельца/явно уполномоченного исполнителя и фактического URL; CLI ничего не отправляет в Telegram/Habr/VC. Любое изменение текста, claims или источников после review требует нового ревью и согласования. Перед экспортом сайта — site:stage и site:check. В конце сессии обновить sessions, index и next_action в private root, выполнить validate; указать PASS/FAIL/NOT RUN с evidence.
+diff --git a/editorial/INDEX.md b/editorial/INDEX.md
+new file mode 100644
+index 0000000..f685ae5
+--- /dev/null
++++ b/editorial/INDEX.md
+@@ -0,0 +1,35 @@
++# Редакционный индекс инфраструктуры
++
++Генерируется `node scripts/editorial.mjs public-index`. Рабочий индекс создаётся только приватно.
++
++- [AGENTS.md](../AGENTS.md)
++- [docs/AGENTS.md](../docs/AGENTS.md)
++- [editorial/AGENTS.md](../editorial/AGENTS.md)
++- [editorial/README.md](../editorial/README.md)
++- [editorial/data-contract.md](../editorial/data-contract.md)
++
++## Роли
++
++- [docs/roles/chief-editor.md](../docs/roles/chief-editor.md)
++- [docs/roles/expertise-analyst.md](../docs/roles/expertise-analyst.md)
++- [docs/roles/researcher.md](../docs/roles/researcher.md)
++- [docs/roles/editor.md](../docs/roles/editor.md)
++- [docs/roles/reviewer.md](../docs/roles/reviewer.md)
++- [docs/roles/web-designer.md](../docs/roles/web-designer.md)
++- [docs/roles/content-analyst.md](../docs/roles/content-analyst.md)
++
++## Навыки
++
++- [expertise-extract](../.agents/skills/expertise-extract/SKILL.md)
++- [author-interview](../.agents/skills/author-interview/SKILL.md)
++- [author-voice](../.agents/skills/author-voice/SKILL.md)
++- [series-manager](../.agents/skills/series-manager/SKILL.md)
++- [channel-adapt](../.agents/skills/channel-adapt/SKILL.md)
++- [fact-provenance](../.agents/skills/fact-provenance/SKILL.md)
++- [editorial-memory](../.agents/skills/editorial-memory/SKILL.md)
++- [editorial-brief](../.agents/skills/editorial-brief/SKILL.md)
++- [publication-analytics](../.agents/skills/publication-analytics/SKILL.md)
++- [semantic-dedup](../.agents/skills/semantic-dedup/SKILL.md)
++- [copywriter](../.agents/skills/copywriter/SKILL.md)
++- [humanizer](../.agents/skills/humanizer/SKILL.md)
++- [article-reviewer](../.agents/skills/article-reviewer/SKILL.md)
+diff --git a/editorial/README.md b/editorial/README.md
+new file mode 100644
+index 0000000..6b3f98e
+--- /dev/null
++++ b/editorial/README.md
+@@ -0,0 +1,32 @@
++# Агентная редакция
++
++Каноническая архитектура дополняет сайт: [протокол](AGENTS.md), [реестр](registry.json), [контракт](data-contract.md), [источники](sources.json), [индекс](INDEX.md). Редактор, ревьюер и дизайнер переиспользуются; новых параллельных ролей для них нет.
++
++## Запуск
++
++Требуется Node.js >=18, без новых зависимостей. Из корня checkout:
++
++```bash
++npm run editorial:check
++npm run editorial:test
++export EDITORIAL_PRIVATE_ROOT=/absolute/path/outside/all/public/checkouts
++node scripts/editorial.mjs init
++node scripts/editorial.mjs context
++node scripts/editorial.mjs route draft
++node scripts/editorial.mjs validate
++node scripts/editorial.mjs index
++```
++
++init создаёт только пустые data.json и модели из templates, не перезаписывает существующие. Путь задаётся локально или переменной окружения; не сохранять его в публичный Git. Подключить существующий закрытый каталог/зашифрованный диск с резервным копированием. Новый private repo — предложение, не выполненное действие. Постоянство зависит от сохранности подключённого тома; одноразовый облачный scratch его не обеспечивает. Для ChatGPT Work без доступа к этому каталогу подключить разрешённый приватный источник/файлы с актуальным checkpoint, не переносить их в публичный репозиторий. При отсутствии доступа производство NOT RUN.
++
++## Адаптеры
++
++[Codex](adapters/codex.md), [ChatGPT Work](adapters/chatgpt-work.md), [Kilo Code](adapters/kilo.md) ссылаются на канон, не дублируют роли. Наличие файлов не доказывает, что UI среды их обнаружил; context выдаёт загрузочный пакет, агент читает его и сообщает загруженные пути.
++
++## Проверки и публикация сайта
++
++`npm run site:stage` собирает локальный `dist/site` только из tracked файлов и проверяет отсутствие редакционной инфраструктуры/приватных данных. `npm run site:check` проверяет уже собранный каталог, включая точный список и хеши файлов. Это не компиляция SCSS и не публикация. GitHub Pages загружает этот каталог; подготовленный PR не выполняет деплой. Регламент — [site-release](site-release.md).
++
++По уточнению владельца HARNESS-001 ограничен GitHub. Другие хостинги не изменяются и не проверяются в live-режиме; безопасность их действующих публикаций этой реализацией не подтверждается.
++
++Старые публичные материалы не становятся конфиденциальными от удаления из артефакта сайта: история Git остаётся доступной. Источники с внутренними сведениями и ранее закоммиченные черновики требуют отдельного решения по очистке истории/раскрытию. Harness не удаляет их автоматически.
+diff --git a/editorial/acceptance.md b/editorial/acceptance.md
+new file mode 100644
+index 0000000..429911d
+--- /dev/null
++++ b/editorial/acceptance.md
+@@ -0,0 +1,12 @@
++# Приёмка редакционного материала
++
++- Есть ID, channel, thesis, reader_problem, novel_angle, audience и бриф с одним писателем и независимым ревьюером.
++- Все factual claims размечены fact-маркерами; source locator/revision/evidence проверены человеком/агентом, self-report обозначен явно; отсутствует неподтверждённая причинность.
++- Модель голоса применена только в принятом scope; конвейер Copywriter → Humanizer → Article Reviewer сохранён.
++- Дедуп-проверка охватывает архив; чисто лексическая эвристика не названа семантической приёмкой.
++- Независимая рецензия относится к content_hash; её автор не writer, нерешённых существенных замечаний нет.
++- Согласование владельца относится к тому же hash и каналу. После изменений ревью/approval устарели.
++- Private validate проходит; checkpoint восстанавливается новой сессией; данные не попали в public export.
++- Published подтверждён фактическим URL и отдельным разрешением. Если этап недоступен — NOT RUN, без фиктивного PASS.
++
++Автотесты проверяют детерминированные ограничения на синтетических данных. Реальные агентные действия и ограничения среды перечисляются отдельно в docs/reports/HARNESS-001.md.
+diff --git a/editorial/adapters/chatgpt-work.md b/editorial/adapters/chatgpt-work.md
+new file mode 100644
+index 0000000..2175044
+--- /dev/null
++++ b/editorial/adapters/chatgpt-work.md
+@@ -0,0 +1,9 @@
++# Запуск: ChatGPT Work
++
++Предоставить доступ к ветке через GitHub/checkout и отдельно к разрешённым приватным данным. Если терминал отсутствует, загрузить файлы из context-пакета вручную; CLI-проверки отметить NOT RUN.
++
++Промпт:
++
++> Главный редактор: восстанови редакционную сессию. Прочитай AGENTS.md, docs/AGENTS.md, editorial/AGENTS.md и editorial/registry.json, затем docs/roles/chief-editor.md. Выполни context для подключённого private root, открой checkpoint и нужные источники по их актуальным версиям. Сообщи загруженные пути, активную задачу, блокеры, следующее действие и выбранных исполнителей. Продолжи доступную работу в пределах поручения. Публикацию передай владельцу на согласование точной версии.
++
++Порядок и ограничения определяет [канонический протокол](../AGENTS.md). Адаптер не создаёт отдельную модель памяти или копию инструкций.
+diff --git a/editorial/adapters/codex.md b/editorial/adapters/codex.md
+new file mode 100644
+index 0000000..b6f2f78
+--- /dev/null
++++ b/editorial/adapters/codex.md
+@@ -0,0 +1,9 @@
++# Запуск: Codex
++
++Открыть checkout рабочей ветки. Codex читает корневой AGENTS.md; проверить это фактическим списком прочитанных файлов.
++
++Промпт:
++
++> Главный редактор: восстанови редакционную сессию. Прочитай AGENTS.md, docs/AGENTS.md, editorial/AGENTS.md и editorial/registry.json, затем docs/roles/chief-editor.md. Выполни context для подключённого private root, открой checkpoint и нужные источники по их актуальным версиям. Сообщи загруженные пути, активную задачу, блокеры, следующее действие и выбранных исполнителей. Продолжи доступную работу в пределах поручения. Публикацию передай владельцу на согласование точной версии.
++
++Порядок и ограничения определяет [канонический протокол](../AGENTS.md). Адаптер не создаёт отдельную модель памяти или копию инструкций.
+diff --git a/editorial/adapters/kilo.md b/editorial/adapters/kilo.md
+new file mode 100644
+index 0000000..d976bf6
+--- /dev/null
++++ b/editorial/adapters/kilo.md
+@@ -0,0 +1,9 @@
++# Запуск: Kilo Code
++
++Открыть checkout и выбрать chief-editor из .kilo/agents/chief-editor.md. Все регистрации имеют mode: all. Проверить появление роли в UI: формат регистрации сохранён по соглашению репозитория, живой Kilo в этой среде не проверен.
++
++Промпт:
++
++> Главный редактор: восстанови редакционную сессию. Прочитай AGENTS.md, docs/AGENTS.md, editorial/AGENTS.md и editorial/registry.json, затем docs/roles/chief-editor.md. Выполни context для подключённого private root, открой checkpoint и нужные источники по их актуальным версиям. Сообщи загруженные пути, активную задачу, блокеры, следующее действие и выбранных исполнителей. Продолжи доступную работу в пределах поручения. Публикацию передай владельцу на согласование точной версии.
++
++Порядок и ограничения определяет [канонический протокол](../AGENTS.md). Адаптер не создаёт отдельную модель памяти или копию инструкций.
+diff --git a/editorial/data-contract.md b/editorial/data-contract.md
+new file mode 100644
+index 0000000..57a18fb
+--- /dev/null
++++ b/editorial/data-contract.md
+@@ -0,0 +1,57 @@
++# Контракт приватных данных v1
++
++Каноническая структура — пустой [workspace](templates/workspace.json). Схема обязательных полей ниже; валидатор — `scripts/editorial.mjs`. Формат JSON UTF-8, версия 1. Не добавлять рабочие записи в публичные templates. Все ID глобально уникальны во всех коллекциях; формат `PREFIX-NUMBER` или `PREFIX-SLUG`, заглавные латинские буквы/цифры/дефисы. Примеры ID — синтетические.
++
++## Реестры
++
++| Компонент | Место в private root | Поля записи (кроме id) |
++|---|---|---|
++| Источники | data.json:sources | kind, locator (точный путь/URL + раздел/строки), revision (SHA/version), checked_at, disclosure: public/private/unknown |
++| Проверенные факты и экспертиза | data.json:facts | claim, source_id, evidence (точный поддерживающий фрагмент/результат проверки), scope, status: verified/author_reported/hypothesis/disputed/rejected |
++| Банк идей и контент-план | data.json:items | title, channel: telegram/habr/vc, thesis, reader_problem, novel_angle, audience, writer, status, history[], claims[], dependencies[]; draft: строка при наличии текста |
++| Серии | data.json:series | question, reader_outcome, status, item_ids[]; каждый item содержит series_id и положительный episode |
++| Редакционная память | data.json:memory | rule, scope, source_id, status: proposed/accepted/rejected/superseded; decision_id для любого статуса кроме proposed; decision должен точно совпадать со status |
++| Журнал решений | data.json:decisions | actor, at, target_id, decision, evidence |
++| Восстановление сессии | data.json:sessions | goal, updated_at (ISO 8601), next_action; assignments{}, write_sets{}, versions{repo-relative-path: SHA256}; completed[], blockers[], active_items[] |
++| Голос | voice.json | status: unconfirmed/approved, entries[], evidence[], open_questions[] |
++| Позиционирование | positioning.json | те же поля; каждый тезис с источником и границами применимости |
++| Аудитория | audience.json | те же поля; сегмент, задача читателя, подтверждение/гипотеза |
++| Рубрики | rubrics.json | те же поля; вопрос рубрики, границы и связанная цель |
++
++Строковые обязательные поля не пустые. Массивы/объекты обязательны даже если пусты. На стадии idea допустим пустой draft; начиная с brief обязателен объект brief с goal, format, reviewer и непустыми acceptance[] и write_set[]. Формат содержимого моделей проверяется агентом; публичный check гарантирует только пустоту шаблонов. Неподтверждённое позиционирование/аудитория не выдаётся за утверждённые решения.
++
++## Публикация и provenance
++
++`claims` — массив `{fact_id, text}`: text дословно присутствует в draft; рядом с утверждением поставить `[[fact:FACT-001]]`. Маркер не заменяет проверку соответствия источнику. Независимый ревьюер размечает пропущенные factual claims: автоматическая проверка не умеет находить любой факт в естественном языке.
++
++С review все claims должны ссылаться на verified/author_reported facts и sources с disclosure=public. Это поле означает разрешение на раскрытие, не просто доступность URL. Источник, допускающий приватные и публичные фрагменты, разделить на несколько записей с точными locator и разрешением. Не повышать слова автора до независимого verified. Проверка актуальности и достаточности источника остаётся обязанностью исследователя.
++
++С review также требуется `duplicate_check: {checked_ids: [], verdict: unique/adaptation/development, reason, reviewer}`. Ссылки должны существовать; для adaptation обязателен adaptation_of. Агент сверяет смысл со всем релевантным архивом. Инструмент блокирует точный normalized thesis+channel и только предупреждает о межканальном совпадении. Разные заголовки не доказывают уникальность.
++
++С owner_review требуется `review: {reviewer, verdict: accepted, content_hash, evidence}`. reviewer должен совпадать с brief.reviewer и отличаться от writer. Hash вычислить командой `hash ID`; он включает title, channel, draft, claims, используемые facts и sources, поэтому изменение доказательств тоже делает рецензию устаревшей.
++
++С approved требуется `owner_approval: {actor: owner, at, evidence, content_hash, channel}`. Evidence — точная ссылка на фактическое согласование владельца, не «предполагается». Инструмент проверяет структуру, но не аутентифицирует человека: ложные approvals запрещены протоколом и независимым ревью. Не создавать approval от своего имени.
++
++Для published дополнительно нужны HTTPS publication_url и `publish_permission: {actor: owner, at, evidence, content_hash}` — отдельное разрешение фактической отправки. Команда transition только записывает подтверждённое состояние после события, ничего не публикует.
++
++## Переходы и запись
++
++Допустимые переходы — только в [registry](registry.json): каждый history-элемент содержит from, to, at, actor, reason. Первая запись from=null, to=idea; последняя соответствует status. Запрещены прыжки через review/owner approval. Возврат на draft делает старые approvals непригодными при изменении hash.
++
++```bash
++node scripts/editorial.mjs lock
++# Один назначенный писатель редактирует private data.json/модели.
++node scripts/editorial.mjs validate
++node scripts/editorial.mjs unlock
++node scripts/editorial.mjs transition POST-001 research --actor chief-editor --reason 'Бриф принят'
++node scripts/editorial.mjs hash POST-001
++node scripts/editorial.mjs memory-propose MEM-001 --rule 'Предложение' --scope telegram --source SRC-001
++node scripts/editorial.mjs index
++node scripts/editorial.mjs context
++```
++
++Писатель обязан освободить собственную блокировку даже после неудачной проверки. При конфликте чтение разрешено, запись ждёт интегратора; чужой lock не удалять. CLI-мутации блокируют data.json атомарно и пишут через rename. Индекс — производный, data.json — источник истины. Рабочие файлы используют права 0600, root 0700 при создании; резервное копирование и шифрование обеспечивает подключённое хранилище.
++
++## Восстановление
++
++Открыть возвращённые entrypoints и роль, private checkpoint и active_items. Прочитать указанные источники и подтвердить revisions; предупреждение versions требует перечитать изменившийся файл. Источники вне Git/URL проверяются вручную. Восстановить assignments, write_sets, completed, blockers, next_action. После нового действия сохранить checkpoint и индекс, подтвердить validate. Если checkpoint отсутствует, честно начать новую задачу; не имитировать память.
+diff --git a/editorial/evidence/automated-checks.json b/editorial/evidence/automated-checks.json
+new file mode 100644
+index 0000000..895ea23
+--- /dev/null
++++ b/editorial/evidence/automated-checks.json
+@@ -0,0 +1,78 @@
++{
++  "base": "647652c50f0cb5f3138a01de1cf3c5c67918975f",
++  "scope": "Infrastructure tests; no private production data",
++  "results": [
++    {
++      "command": [
++        "npm",
++        "run",
++        "editorial:check"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 editorial:check\n> node scripts/editorial.mjs check\n\nPASS harness integrity, role/skill links, templates, index\n"
++    },
++    {
++      "command": [
++        "npm",
++        "run",
++        "editorial:test"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 editorial:test\n> node --test scripts/editorial.test.mjs\n\n✔ 01 integrity, entrypoints, canonical roles and existing pipeline (6.792154ms)\n✔ 02 chief editor routes draft to researcher, editor, independent reviewer (0.347274ms)\n✔ 03 case extraction records bounded provenance; source cannot disappear (1.677302ms)\n✔ 04 supported draft reaches review, claim marker and matching text required (2.324359ms)\n✔ 05 unsupported factual statement blocks review, not merely a warning (2.09331ms)\n✔ 06 owner feedback is a proposal; acceptance requires explicit decision (0.897625ms)\n✔ 07 context restored by a new process from persistent private checkpoint (67.641282ms)\n✔ 08 invalid transitions, duplicate IDs, duplicate theses and dependency cycles fail (0.891607ms)\n✔ 09 independent review and exact-version owner approval enforced (1.962222ms)\n✔ 13 valid unstarted idea and malformed nested structures yield diagnostics (0.634318ms)\n✔ 14 restore orders checkpoint instants across timezones and rejects invalid timestamps (0.425323ms)\n✔ 15 private models require fields and cannot be marked approved without evidence (0.951046ms)\n✔ 10 published requires separate permission and observed URL; CLI never sends (1.712585ms)\n✔ 11 private storage inside repository, symlink escape and concurrent writes prohibited (0.780428ms)\n✔ 12 public export excludes instructions/drafts, preserves homepage and detects tampering (1373.132332ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1563.705531\n"
++    },
++    {
++      "command": [
++        "npm",
++        "run",
++        "site:stage"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 site:stage\n> node scripts/stage-public-site.mjs\n\nPASS public artifact: 621 files; no editorial runtime/instructions; exact source hashes\n"
++    },
++    {
++      "command": [
++        "npm",
++        "run",
++        "site:check"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 site:check\n> node scripts/stage-public-site.mjs --check\n\nPASS public artifact: 621 files; no editorial runtime/instructions; exact source hashes\n"
++    },
++    {
++      "command": [
++        "npm",
++        "run",
++        "bundle:verify"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 bundle:verify\n> python3 scripts/sync-career-bundle.py --verify\n\nCareer bundle verified.\n"
++    },
++    {
++      "command": [
++        "npm",
++        "run",
++        "test:bundle"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 test:bundle\n> python3 -B scripts/test-career-bundle.py\n\ntest_broken_page_marker_prevents_partial_outputs (__main__.BundleTests.test_broken_page_marker_prevents_partial_outputs) ... ok\ntest_deterministic_archive_and_recovery_after_corruption (__main__.BundleTests.test_deterministic_archive_and_recovery_after_corruption) ... ok\ntest_either_pdf_change_rebuilds_entire_bundle (__main__.BundleTests.test_either_pdf_change_rebuilds_entire_bundle) ... ok\ntest_exactly_two_pdfs_and_unchanged_bytes (__main__.BundleTests.test_exactly_two_pdfs_and_unchanged_bytes) ... ok\ntest_incomplete_pdf_is_rejected (__main__.BundleTests.test_incomplete_pdf_is_rejected) ... ok\ntest_missing_bundle_is_safe_fallback_but_not_fresh (__main__.BundleTests.test_missing_bundle_is_safe_fallback_but_not_fresh) ... ok\ntest_missing_source_leaves_outputs_untouched (__main__.BundleTests.test_missing_source_leaves_outputs_untouched) ... ok\ntest_noop_and_mtime_only_change_do_not_rewrite (__main__.BundleTests.test_noop_and_mtime_only_change_do_not_rewrite) ... ok\ntest_same_size_and_mtime_content_change_is_detected (__main__.BundleTests.test_same_size_and_mtime_content_change_is_detected) ... ok\ntest_stale_links_fail_offline_verification_and_are_repaired (__main__.BundleTests.test_stale_links_fail_offline_verification_and_are_repaired) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.033s\n\nOK\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (1058 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (1122 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle unchanged; archive and pages left untouched.\nCareer bundle unchanged; archive and pages left untouched.\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (993 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\nCareer bundle rebuilt: downloads/nikolai-karpov-resume-portfolio.zip (992 bytes, exactly 2 PDFs).\n"
++    },
++    {
++      "command": [
++        "npm",
++        "run",
++        "lint:css"
++      ],
++      "exit_code": 0,
++      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> my-website@1.0.0 lint:css\n> stylelint \"assets/css/**/*.css\"\n\n"
++    },
++    {
++      "command": [
++        "git",
++        "diff",
++        "--check"
++      ],
++      "exit_code": 0,
++      "output": ""
++    }
++  ]
++}
+diff --git a/editorial/evidence/bundle-ui.json b/editorial/evidence/bundle-ui.json
+new file mode 100644
+index 0000000..f29171b
+--- /dev/null
++++ b/editorial/evidence/bundle-ui.json
+@@ -0,0 +1,16 @@
++{
++  "test": "npm run check:bundle-ui",
++  "status": "NOT RUN (browser assertions)",
++  "attempts": [
++    {
++      "result": "Bundled Playwright Chromium headless shell unavailable"
++    },
++    {
++      "result": "Official browser download returned HTTP 403"
++    },
++    {
++      "result": "System chromium wrapper exists, actual /usr/lib/chromium/chromium executable absent"
++    }
++  ],
++  "limitation": "Browser assertions were not executed; no UI PASS claimed."
++}
+diff --git a/editorial/policy.md b/editorial/policy.md
+new file mode 100644
+index 0000000..a0590c3
+--- /dev/null
++++ b/editorial/policy.md
+@@ -0,0 +1,7 @@
++# Редакционная политика
++
++Проверяемость, личный практический вклад, ясный русский язык и точное разделение опыта, гипотез и планов — стартовые требования действующего конвейера. Специфические правила голоса, аудитории, позиционирования и рубрик заполняются приватно после изучения источников и решения автора. Публичные шаблоны намеренно пусты.
++
++Согласие на публикацию резюме не разрешает раскрывать закрытые кейсы. Правила из docs/career-profile.md проверять до формулирования тезиса; сам этот файл не переносить в публичные артефакты. Подтверждённость факта, авторство источника и право раскрытия — три отдельные проверки.
++
++Владельцу показывать итоговый текст без внутренних fact-маркеров только как preview; проверяемую версию с маркерами хранить приватно и связывать с content_hash. До публикации сверить чистую копию с проверяемой: удалены только маркеры, смысл и ссылки сохранены. Публикация вручную, без инструментов автоматической отправки.
+diff --git a/editorial/registry.json b/editorial/registry.json
+new file mode 100644
+index 0000000..bc8d390
+--- /dev/null
++++ b/editorial/registry.json
+@@ -0,0 +1,170 @@
++{
++  "version": 1,
++  "entrypoints": [
++    "AGENTS.md",
++    "docs/AGENTS.md",
++    "editorial/AGENTS.md",
++    "editorial/README.md",
++    "editorial/data-contract.md"
++  ],
++  "roles": {
++    "chief-editor": {
++      "canonical": "docs/roles/chief-editor.md",
++      "kilo": ".kilo/agents/chief-editor.md",
++      "skills": [
++        "editorial-brief",
++        "series-manager",
++        "editorial-memory",
++        "semantic-dedup"
++      ]
++    },
++    "expertise-analyst": {
++      "canonical": "docs/roles/expertise-analyst.md",
++      "kilo": ".kilo/agents/expertise-analyst.md",
++      "skills": [
++        "expertise-extract",
++        "author-interview",
++        "author-voice"
++      ]
++    },
++    "researcher": {
++      "canonical": "docs/roles/researcher.md",
++      "kilo": ".kilo/agents/researcher.md",
++      "skills": [
++        "fact-provenance"
++      ]
++    },
++    "editor": {
++      "canonical": "docs/roles/editor.md",
++      "kilo": ".kilo/agents/editor.md",
++      "skills": [
++        "editorial-brief",
++        "author-voice",
++        "channel-adapt",
++        "copywriter",
++        "humanizer",
++        "article-reviewer"
++      ]
++    },
++    "reviewer": {
++      "canonical": "docs/roles/reviewer.md",
++      "kilo": ".kilo/agents/reviewer_editor.md",
++      "skills": [
++        "article-reviewer",
++        "fact-provenance",
++        "semantic-dedup"
++      ]
++    },
++    "web-designer": {
++      "canonical": "docs/roles/web-designer.md",
++      "kilo": ".kilo/agents/web-designer.md",
++      "skills": [
++        "channel-adapt"
++      ]
++    },
++    "content-analyst": {
++      "canonical": "docs/roles/content-analyst.md",
++      "kilo": ".kilo/agents/content-analyst.md",
++      "skills": [
++        "publication-analytics",
++        "semantic-dedup",
++        "series-manager"
++      ]
++    }
++  },
++  "skills": {
++    "expertise-extract": ".agents/skills/expertise-extract/SKILL.md",
++    "author-interview": ".agents/skills/author-interview/SKILL.md",
++    "author-voice": ".agents/skills/author-voice/SKILL.md",
++    "series-manager": ".agents/skills/series-manager/SKILL.md",
++    "channel-adapt": ".agents/skills/channel-adapt/SKILL.md",
++    "fact-provenance": ".agents/skills/fact-provenance/SKILL.md",
++    "editorial-memory": ".agents/skills/editorial-memory/SKILL.md",
++    "editorial-brief": ".agents/skills/editorial-brief/SKILL.md",
++    "publication-analytics": ".agents/skills/publication-analytics/SKILL.md",
++    "semantic-dedup": ".agents/skills/semantic-dedup/SKILL.md",
++    "copywriter": ".agents/skills/copywriter/SKILL.md",
++    "humanizer": ".agents/skills/humanizer/SKILL.md",
++    "article-reviewer": ".agents/skills/article-reviewer/SKILL.md"
++  },
++  "pipeline": [
++    "copywriter",
++    "humanizer",
++    "article-reviewer"
++  ],
++  "routing": {
++    "plan": [
++      "chief-editor",
++      "content-analyst"
++    ],
++    "expertise": [
++      "expertise-analyst",
++      "researcher"
++    ],
++    "interview": [
++      "expertise-analyst"
++    ],
++    "draft": [
++      "researcher",
++      "editor",
++      "reviewer"
++    ],
++    "adapt": [
++      "editor",
++      "web-designer",
++      "reviewer"
++    ],
++    "review": [
++      "reviewer"
++    ],
++    "feedback": [
++      "chief-editor"
++    ],
++    "analytics": [
++      "content-analyst"
++    ],
++    "design": [
++      "web-designer",
++      "reviewer"
++    ]
++  },
++  "transitions": {
++    "idea": [
++      "brief",
++      "archived"
++    ],
++    "brief": [
++      "research",
++      "archived"
++    ],
++    "research": [
++      "draft",
++      "brief",
++      "archived"
++    ],
++    "draft": [
++      "review",
++      "research",
++      "archived"
++    ],
++    "review": [
++      "draft",
++      "owner_review",
++      "archived"
++    ],
++    "owner_review": [
++      "draft",
++      "approved",
++      "archived"
++    ],
++    "approved": [
++      "draft",
++      "published",
++      "archived"
++    ],
++    "published": [
++      "archived"
++    ],
++    "archived": []
++  }
++}
+diff --git a/editorial/site-release.md b/editorial/site-release.md
+new file mode 100644
+index 0000000..00248ff
+--- /dev/null
++++ b/editorial/site-release.md
+@@ -0,0 +1,9 @@
++# Проверенный артефакт GitHub Pages
++
++1. В рабочем checkout выполнить `npm run editorial:check`, `npm run editorial:test`, `npm run bundle:verify`, `npm run site:stage`, `npm run site:check`.
++2. Просмотреть diff инфраструктуры и локальный сайт из dist/site. Не запускать HTTP-сервер из корня checkout с приватными данными.
++3. GitHub Pages workflow использует только dist/site, созданный из tracked публичных файлов. Шаблоны, роли, skills, закрытые рабочие данные и старые редакционные черновики исключаются из артефакта.
++4. Добавление нового материала в site-pages/ — отдельное действие после согласования владельцем точного текста и права на раскрытие. Изменения harness в рабочей ветке не являются разрешением публикации новых текстов.
++5. HARNESS-001 заканчивается PR; merge в main и фактический deploy не выполняются. Существующий workflow публикует main после его обновления, поэтому следующий merge должен учитывать этот эффект.
++
++По уточнению владельца работа выполняется только с GitHub; конфигурации других хостингов оставлены без изменений. Проверка live-деплоя — NOT RUN.
+diff --git a/editorial/sources.json b/editorial/sources.json
+new file mode 100644
+index 0000000..a3fb53e
+--- /dev/null
++++ b/editorial/sources.json
+@@ -0,0 +1,132 @@
++{
++  "version": 1,
++  "audited_base": "647652c50f0cb5f3138a01de1cf3c5c67918975f",
++  "sources": [
++    {
++      "id": "SRC-PROFILE",
++      "path": "docs/career-profile.md",
++      "purpose": "positioning_and_disclosure",
++      "evidence_type": "self_report_mixed",
++      "limitation": "Read disclosure first; not every claim verified; article-scoped decisions can supersede specific stale claims."
++    },
++    {
++      "id": "SRC-RESUME",
++      "path": "resume/Nikolai_Karpov_Resume.md",
++      "purpose": "current_resume",
++      "evidence_type": "owner_prepared",
++      "limitation": "Use resume/VERSION.md; permission for PDF bundle does not generalize to all derivatives."
++    },
++    {
++      "id": "SRC-RESUME-VERSION",
++      "path": "resume/VERSION.md",
++      "purpose": "version_pointer",
++      "evidence_type": "internal_metadata",
++      "limitation": "Version metadata only; do not export to readers."
++    },
++    {
++      "id": "SRC-OLD-RESUME",
++      "path": "docs/resume.md",
++      "purpose": "deprecated",
++      "evidence_type": "do_not_use",
++      "limitation": "Explicitly obsolete; not evidence for new content."
++    },
++    {
++      "id": "SRC-ABOUT",
++      "path": "ABOUT_ME.md",
++      "purpose": "portfolio_summary",
++      "evidence_type": "derived_mixed",
++      "limitation": "Contains internal preparation; do not mirror or publish wholesale."
++    },
++    {
++      "id": "SRC-CASES",
++      "path": "docs/for-website-cases.md",
++      "purpose": "case_research",
++      "evidence_type": "self_report_with_external_pointers",
++      "limitation": "Referenced source documents may be unavailable; ROI hypotheses are not measured results."
++    },
++    {
++      "id": "SRC-CASE-DIR",
++      "path": "cases",
++      "purpose": "mixed_case_inventory",
++      "evidence_type": "mixed",
++      "limitation": "World case research is not author experience; internal source formats excluded from site export."
++    },
++    {
++      "id": "SRC-PUBLISHED",
++      "path": "site-pages/publications",
++      "purpose": "publication_inventory",
++      "evidence_type": "mixed",
++      "limitation": "HTML presence does not establish source accuracy or publication approval for new derivatives."
++    },
++    {
++      "id": "SRC-HABR",
++      "path": "site-pages/team-ai-enablement/habr-article.html",
++      "purpose": "current_article",
++      "evidence_type": "article_scoped",
++      "limitation": "Read current article and scoped decisions; not a universal author voice sample."
++    },
++    {
++      "id": "SRC-HABR-MAP",
++      "path": "site-pages/team-ai-enablement/habr-article-v4.md",
++      "purpose": "revision_map",
++      "evidence_type": "draft_metadata",
++      "limitation": "Not a complete article; references a missing previous copy."
++    },
++    {
++      "id": "SRC-HABR-GUIDE",
++      "path": "site-pages/team-ai-enablement/habr-publishing-guide.md",
++      "purpose": "publishing_notes",
++      "evidence_type": "instructions",
++      "limitation": "Instructions, not publication approval."
++    },
++    {
++      "id": "SRC-VC-DRAFT",
++      "path": "site-pages/team-ai-enablement/vc-article-draft.md",
++      "purpose": "unpublished_draft",
++      "evidence_type": "unapproved",
++      "limitation": "Do not duplicate in public data or expose through site export."
++    },
++    {
++      "id": "SRC-VC-PROMPT",
++      "path": "site-pages/team-ai-enablement/vc-article-prompt.md",
++      "purpose": "article_prompt",
++      "evidence_type": "scoped",
++      "limitation": "Only applies to that draft."
++    },
++    {
++      "id": "SRC-VC-DIR",
++      "path": "vc",
++      "purpose": "professional_pitches",
++      "evidence_type": "self_report",
++      "limitation": "Not proof of published vc.ru articles."
++    },
++    {
++      "id": "SRC-WEBINAR",
++      "path": "webinars/navigator.html",
++      "purpose": "training_methodology",
++      "evidence_type": "teaching",
++      "limitation": "Examples of roles, skills and memory; not proof of business impact."
++    },
++    {
++      "id": "SRC-WEBINAR-SLIDES",
++      "path": "webinars/webinar-01.html",
++      "purpose": "training_slides",
++      "evidence_type": "teaching",
++      "limitation": "Read per task; screenshots do not prove production results."
++    },
++    {
++      "id": "SRC-CASE-FALLBACK",
++      "path": "site-pages/hr-n8n-agent.html",
++      "purpose": "public_case_example",
++      "evidence_type": "public_portfolio_self_report",
++      "limitation": "Fallback design statement only; workflow and production logs not independently inspected."
++    },
++    {
++      "id": "SRC-ARTICLE-DRAFTS",
++      "path": "docs/publications-drafts",
++      "purpose": "editorial_legacy_drafts",
++      "evidence_type": "unapproved",
++      "limitation": "Already tracked; do not expand private editorial storage here."
++    }
++  ]
++}
+diff --git a/editorial/templates/analytics.md b/editorial/templates/analytics.md
+new file mode 100644
+index 0000000..26146af
+--- /dev/null
++++ b/editorial/templates/analytics.md
+@@ -0,0 +1,9 @@
++# Анализ публикации
++
++- Publication ID / фактический URL:
++- Источник агрегированных метрик / дата выгрузки / окно:
++- Цель / определения показателей:
++- Наблюдаемые значения (неизвестные явно unknown):
++- Сопоставимые материалы / ограничения выборки:
++- Вывод / гипотеза / следующий эксперимент:
++- Решение владельца:
+diff --git a/editorial/templates/audience.json b/editorial/templates/audience.json
+new file mode 100644
+index 0000000..61100e9
+--- /dev/null
++++ b/editorial/templates/audience.json
+@@ -0,0 +1,6 @@
++{
++  "status": "unconfirmed",
++  "evidence": [],
++  "entries": [],
++  "open_questions": []
++}
+diff --git a/editorial/templates/brief.md b/editorial/templates/brief.md
+new file mode 100644
+index 0000000..a8d99b1
+--- /dev/null
++++ b/editorial/templates/brief.md
+@@ -0,0 +1,14 @@
++# Редакционное задание
++
++- Publication ID:
++- Цель и действие читателя:
++- Аудитория (confirmed/hypothesis + evidence):
++- Канал, формат и объём:
++- Reader problem / thesis / novel angle:
++- Источники и factual claim IDs:
++- Scope раскрытия и запрещённые сведения:
++- Серия / episode / adaptation_of / dependencies:
++- Writer / независимый reviewer:
++- Write set / версии входов / evidence-пути:
++- Критерии приёмки:
++- Открытые вопросы и следующий шаг:
+diff --git a/editorial/templates/positioning.json b/editorial/templates/positioning.json
+new file mode 100644
+index 0000000..61100e9
+--- /dev/null
++++ b/editorial/templates/positioning.json
+@@ -0,0 +1,6 @@
++{
++  "status": "unconfirmed",
++  "evidence": [],
++  "entries": [],
++  "open_questions": []
++}
+diff --git a/editorial/templates/publication.md b/editorial/templates/publication.md
+new file mode 100644
+index 0000000..5e9c1df
+--- /dev/null
++++ b/editorial/templates/publication.md
+@@ -0,0 +1,14 @@
++# Публикация
++
++Пустой шаблон. Заполнить только в private root по брифу.
++
++- Publication ID / channel / status:
++- Заголовок:
++- Лид (проблема читателя):
++- Практический эпизод и личное решение:
++- Утверждения и [[fact:ID]] с точными источниками:
++- Ограничения / контрпример:
++- Вывод / следующий шаг:
++- Связь с серией или исходной статьёй:
++- Визуальный бриф / alt / права:
++- Duplicate check / review / hash / owner approval:
+diff --git a/editorial/templates/review.md b/editorial/templates/review.md
+new file mode 100644
+index 0000000..2a76606
+--- /dev/null
++++ b/editorial/templates/review.md
+@@ -0,0 +1,9 @@
++# Независимое ревью
++
++- Publication ID / content_hash / writer / reviewer:
++- Проверенные источники и revision:
++- Вердикт:
++- Finding ID / важность / место и цитата / evidence / исправление:
++- Проверка полноты claims и отсутствия смыслового повтора:
++- Исправления и повторная проверка:
++- Ограничения / NOT RUN:
+diff --git a/editorial/templates/rubrics.json b/editorial/templates/rubrics.json
+new file mode 100644
+index 0000000..61100e9
+--- /dev/null
++++ b/editorial/templates/rubrics.json
+@@ -0,0 +1,6 @@
++{
++  "status": "unconfirmed",
++  "evidence": [],
++  "entries": [],
++  "open_questions": []
++}
+diff --git a/editorial/templates/session.md b/editorial/templates/session.md
+new file mode 100644
+index 0000000..f828fd5
+--- /dev/null
++++ b/editorial/templates/session.md
+@@ -0,0 +1,11 @@
++# Checkpoint новой сессии
++
++Канон — запись sessions в private data.json; этот шаблон помогает собрать данные.
++
++- ID / updated_at:
++- Goal:
++- Active items:
++- Assignments / write sets / версии источников SHA256:
++- Completed + evidence:
++- Blockers + уже проверенные безопасные варианты:
++- Next action:
+diff --git a/editorial/templates/voice.json b/editorial/templates/voice.json
+new file mode 100644
+index 0000000..61100e9
+--- /dev/null
++++ b/editorial/templates/voice.json
+@@ -0,0 +1,6 @@
++{
++  "status": "unconfirmed",
++  "evidence": [],
++  "entries": [],
++  "open_questions": []
++}
+diff --git a/editorial/templates/workspace.json b/editorial/templates/workspace.json
+new file mode 100644
+index 0000000..1dd20c0
+--- /dev/null
++++ b/editorial/templates/workspace.json
+@@ -0,0 +1,10 @@
++{
++  "version": 1,
++  "sources": [],
++  "facts": [],
++  "items": [],
++  "series": [],
++  "memory": [],
++  "decisions": [],
++  "sessions": []
++}
+diff --git a/package.json b/package.json
+index 5ba6826..f7c71ab 100644
+--- a/package.json
++++ b/package.json
+@@ -43,7 +43,12 @@
+     "bundle:verify": "python3 scripts/sync-career-bundle.py --verify",
+     "test:bundle": "python3 -B scripts/test-career-bundle.py",
+     "check:bundle-ui": "node scripts/check-career-bundle.mjs",
+-    "test": "echo 'Tests are not configured for this project'"
++    "test": "echo 'Tests are not configured for this project'",
++    "editorial:check": "node scripts/editorial.mjs check",
++    "editorial:test": "node --test scripts/editorial.test.mjs",
++    "editorial:context": "node scripts/editorial.mjs context",
++    "site:stage": "node scripts/stage-public-site.mjs",
++    "site:check": "node scripts/stage-public-site.mjs --check"
+   },
+   "devDependencies": {
+     "concurrently": "^8.2.2",
+diff --git a/scripts/editorial.mjs b/scripts/editorial.mjs
+new file mode 100644
+index 0000000..c9cd37c
+--- /dev/null
++++ b/scripts/editorial.mjs
+@@ -0,0 +1,316 @@
++#!/usr/bin/env node
++// Offline editorial tools. No network calls, credentials, or publishing capability.
++import fs from 'node:fs';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import {fileURLToPath} from 'node:url';
++
++export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
++export const registry = read(path.join(ROOT, 'editorial/registry.json'));
++const collections = ['sources', 'facts', 'items', 'series', 'memory', 'decisions', 'sessions'];
++const sha = x => crypto.createHash('sha256').update(x).digest('hex');
++const canonical = x => x === undefined ? null : x && typeof x === 'object' && !Array.isArray(x)
++  ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canonical(x[k])]))
++  : Array.isArray(x) ? x.map(canonical) : x;
++const stable = x => JSON.stringify(canonical(x));
++export function privateRoot(value) {
++  if (!value || !path.isAbsolute(value)) throw Error('Set an absolute EDITORIAL_PRIVATE_ROOT outside the repository');
++  let existing = path.resolve(value), tail = [];
++  while (!fs.existsSync(existing)) { tail.unshift(path.basename(existing)); existing = path.dirname(existing); }
++  const resolved = path.join(fs.realpathSync(existing), ...tail);
++  const relative = path.relative(fs.realpathSync(ROOT), resolved);
++  if (!relative || (!relative.startsWith('..' + path.sep) && relative !== '..') || resolved === path.parse(resolved).root)
++    throw Error('Private root must be outside repository and cannot be filesystem root');
++  return resolved;
++}
++export function loadData(root) { return read(path.join(privateRoot(root), 'data.json')); }
++export function validateWorkspace(root) {
++  root=privateRoot(root);
++  const result=validate(loadData(root));
++  for(const name of ['voice','positioning','audience','rubrics']) {
++    let m;
++    try {m=read(path.join(root,`${name}.json`));} catch {result.errors.push(`${name}: model file missing or invalid JSON`);continue;}
++    if(!m || !['unconfirmed','approved'].includes(m.status))result.errors.push(`${name}: invalid model status`);
++    for(const k of ['entries','evidence','open_questions'])if(!Array.isArray(m?.[k]))result.errors.push(`${name}: missing array ${k}`);
++    if(m?.status==='approved' && (!m.entries?.length || !m.evidence?.length))result.errors.push(`${name}: approved model requires entries and approval evidence`);
++  }
++  return result;
++}
++function save(root, data) {
++  const p = path.join(privateRoot(root), 'data.json');
++  const tmp = `${p}.${process.pid}.tmp`;
++  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', {mode: 0o600, flag: 'wx'});
++  fs.renameSync(tmp, p);
++}
++export function locked(root, action) {
++  const p = path.join(privateRoot(root), '.write-lock');
++  try { fs.mkdirSync(p, {mode: 0o700}); }
++  catch (e) { if (e.code === 'EEXIST') throw Error('Write conflict: .write-lock exists; do not remove another session lock'); throw e; }
++  try { return action(); } finally { fs.rmdirSync(p); }
++}
++export function init(root) {
++  root = privateRoot(root);
++  fs.mkdirSync(root, {recursive: true, mode: 0o700});
++  // Never overwrite an existing workspace. Partial init can be resumed safely.
++  for (const [source, target] of [['workspace', 'data'], ['voice', 'voice'], ['positioning', 'positioning'], ['audience', 'audience'], ['rubrics', 'rubrics']]) {
++    const p = path.join(root, `${target}.json`);
++    if (!fs.existsSync(p)) fs.writeFileSync(p, fs.readFileSync(path.join(ROOT, `editorial/templates/${source}.json`)), {flag: 'wx', mode: 0o600});
++  }
++}
++export function contentHash(item, data) {
++  const facts = (item.claims || []).map(c => data.facts.find(f => f.id === c.fact_id)).filter(Boolean);
++  const sources = [...new Set(facts.map(f => f.source_id))].sort().map(id => data.sources.find(s => s.id === id));
++  return sha(stable({title: item.title, channel: item.channel, draft: item.draft, claims: item.claims, facts, sources}));
++}
++const nonempty = x => typeof x === 'string' && x.trim().length > 0;
++const normalize = x => x.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
++const url = x => typeof x === 'string' && /^https:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(x);
++export function validate(data) {
++  const errors = [], warnings = [];
++  const need = (obj, keys, label) => { for (const k of keys) if (!nonempty(obj?.[k])) errors.push(`${label}: missing string ${k}`); };
++  const arr = (v, label, min = 0) => { if (!Array.isArray(v) || v.length < min) {errors.push(`${label}: expected array (min ${min})`); return [];} return v; };
++  const obj = (v, label) => { if (!v || typeof v !== 'object' || Array.isArray(v)) {errors.push(`${label}: expected object`);return {};}return v;};
++  if (!data || typeof data !== 'object' || data.version !== 1) return {errors: ['Workspace version must equal 1'], warnings};
++  const lists = Object.fromEntries(collections.map(k => [k, arr(data[k], k)]));
++  const ids = new Set();
++  for (const [name, rows] of Object.entries(lists)) for (const row of rows) {
++    if (!row || typeof row !== 'object' || Array.isArray(row)) {errors.push(`${name}: invalid record`); continue;}
++    need(row, ['id'], name);
++    if (!/^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/.test(row.id || '')) errors.push(`${name}: invalid id ${row.id}`);
++    if (ids.has(row.id)) errors.push(`Duplicate id: ${row.id}`); ids.add(row.id);
++  }
++  if (errors.length) return {errors, warnings}; // Safe guards before traversing records.
++  // Validate nested shapes before semantic traversal; malformed input must produce diagnostics.
++  for (const i of lists.items) {
++    need(i, ['title','channel','thesis','reader_problem','novel_angle','audience','writer','status'],i.id);
++    if (i.draft !== undefined && typeof i.draft !== 'string') errors.push(`${i.id}: draft must be string`);
++    for (const c of arr(i.claims,`${i.id}.claims`)) need(obj(c,`${i.id}.claim`),['fact_id','text'],`${i.id}.claim`);
++    for (const h of arr(i.history,`${i.id}.history`,1)) {const value=obj(h,`${i.id}.history entry`);need(value,['to','at','actor','reason'],`${i.id}.history entry`);}
++    for (const v of arr(i.dependencies,`${i.id}.dependencies`)) if (!nonempty(v)) errors.push(`${i.id}: dependency must be id string`);
++    if(i.duplicate_check) for(const id of arr(i.duplicate_check.checked_ids,`${i.id}.duplicate_check.checked_ids`)) if(!nonempty(id)) errors.push(`${i.id}: comparison must be id string`);
++    if(i.brief) for(const k of ['acceptance','write_set']) for(const v of arr(i.brief[k],`${i.id}.brief.${k}`,1)) if(!nonempty(v)) errors.push(`${i.id}: ${k} must contain strings`);
++  }
++  for(const s of lists.series) arr(s.item_ids,`${s.id}.item_ids`);
++  for(const s of lists.sessions) {for(const k of ['assignments','write_sets','versions']) obj(s[k],`${s.id}.${k}`);for(const k of ['completed','blockers','active_items']) arr(s[k],`${s.id}.${k}`);}
++  if(errors.length)return {errors,warnings};
++  const maps = Object.fromEntries(collections.map(k => [k, new Map(lists[k].map(r => [r.id, r]))]));
++  for (const s of lists.sources) {
++    need(s, ['kind', 'locator', 'revision', 'checked_at', 'disclosure'], s.id);
++    if (!['public', 'private', 'unknown'].includes(s.disclosure)) errors.push(`${s.id}: invalid disclosure`);
++  }
++  for (const f of lists.facts) {
++    need(f, ['claim', 'source_id', 'evidence', 'status', 'scope'], f.id);
++    if (!maps.sources.has(f.source_id)) errors.push(`${f.id}: unknown source`);
++    if (!['verified', 'author_reported', 'hypothesis', 'disputed', 'rejected'].includes(f.status)) errors.push(`${f.id}: invalid fact status`);
++  }
++  const thesis = new Map(), episodes = new Set();
++  for (const i of lists.items) {
++    need(i, ['title', 'channel', 'thesis', 'reader_problem', 'novel_angle', 'audience', 'writer', 'status'], i.id);
++    if (!['telegram', 'habr', 'vc'].includes(i.channel)) errors.push(`${i.id}: invalid channel`);
++    if (!registry.transitions[i.status]) errors.push(`${i.id}: invalid status`);
++    const key = `${i.channel}:${normalize(i.thesis || '')}`;
++    if (thesis.has(key)) errors.push(`${i.id}: duplicate thesis/channel with ${thesis.get(key)}`); thesis.set(key, i.id);
++    for (const other of lists.items.filter(x => x.id < i.id && x.channel !== i.channel))
++      if (normalize(other.thesis) === normalize(i.thesis)) warnings.push(`${i.id}: cross-channel duplicate candidate ${other.id}; agent semantic review required`);
++    if (i.adaptation_of && (!maps.items.has(i.adaptation_of) || i.adaptation_of === i.id)) errors.push(`${i.id}: invalid adaptation_of`);
++    if (i.series_id) {
++      if (!maps.series.has(i.series_id) || !Number.isInteger(i.episode) || i.episode < 1) errors.push(`${i.id}: invalid series/episode`);
++      const ep = `${i.series_id}:${i.episode}`;
++      if (episodes.has(ep)) errors.push(`${i.id}: duplicate series episode`); episodes.add(ep);
++    }
++    let previous = null;
++    for (const h of arr(i.history, `${i.id}.history`, 1)) {
++      need(h, ['to', 'at', 'actor', 'reason'], `${i.id}.history`);
++      if (h.from !== previous || (previous === null ? h.to !== 'idea' : !registry.transitions[previous]?.includes(h.to))) errors.push(`${i.id}: invalid transition ${h.from} -> ${h.to}`);
++      previous = h.to;
++    }
++    if (previous !== i.status) errors.push(`${i.id}: status/history mismatch`);
++    const claims = arr(i.claims, `${i.id}.claims`);
++    const draft = typeof i.draft === 'string' ? i.draft : '';
++    const markers = [...draft.matchAll(/\[\[fact:([A-Z0-9-]+)\]\]/g)].map(m => m[1]);
++    for (const c of claims) {
++      need(c, ['fact_id', 'text'], `${i.id}.claim`);
++      if (!maps.facts.has(c.fact_id)) errors.push(`${i.id}: missing fact ${c.fact_id}`);
++      if (!draft.includes(c.text || '\u0000')) errors.push(`${i.id}: claim text absent in draft`);
++      if (!markers.includes(c.fact_id)) errors.push(`${i.id}: missing fact marker ${c.fact_id}`);
++    }
++    for (const m of markers) if (!claims.some(c => c.fact_id === m)) errors.push(`${i.id}: unregistered fact marker ${m}`);
++    if (i.status !== 'idea' && i.status !== 'archived') {
++      const b = obj(i.brief, `${i.id}.brief`);
++      need(b, ['goal', 'format', 'reviewer'], `${i.id}.brief`);
++      arr(b.acceptance, `${i.id}.brief.acceptance`, 1); arr(b.write_set, `${i.id}.brief.write_set`, 1);
++      if (b.reviewer === i.writer) errors.push(`${i.id}: writer cannot be independent reviewer`);
++    }
++    if (['review', 'owner_review', 'approved', 'published'].includes(i.status)) {
++      if (!nonempty(draft)) errors.push(`${i.id}: draft missing`);
++      // Factual completeness still requires a semantic read by the independent reviewer.
++      for (const c of claims) {
++        const f = maps.facts.get(c.fact_id), s = f && maps.sources.get(f.source_id);
++        if (!f || !['verified', 'author_reported'].includes(f.status)) errors.push(`${i.id}: unsupported claim ${c.fact_id}`);
++        if (s?.disclosure !== 'public') errors.push(`${i.id}: claim not cleared for public disclosure ${c.fact_id}`);
++      }
++      const dc = obj(i.duplicate_check, `${i.id}.duplicate_check`);
++      need(dc, ['verdict', 'reason', 'reviewer'], `${i.id}.duplicate_check`);
++      arr(dc.checked_ids, `${i.id}.duplicate_check.checked_ids`);
++      if (!['unique', 'adaptation', 'development'].includes(dc.verdict)) errors.push(`${i.id}: duplicate not resolved`);
++      for (const id of dc.checked_ids || []) if (!maps.items.has(id) || id === i.id) errors.push(`${i.id}: invalid duplicate comparison ${id}`);
++      if (dc.verdict === 'adaptation' && !i.adaptation_of) errors.push(`${i.id}: adaptation has no source item`);
++    }
++    const hash = contentHash(i, data);
++    if (['owner_review', 'approved', 'published'].includes(i.status)) {
++      const rv = obj(i.review, `${i.id}.review`);
++      need(rv, ['reviewer', 'verdict', 'content_hash', 'evidence'], `${i.id}.review`);
++      if (rv.reviewer === i.writer || rv.reviewer !== i.brief?.reviewer || rv.verdict !== 'accepted' || rv.content_hash !== hash) errors.push(`${i.id}: independent review missing/stale`);
++    }
++    if (['approved', 'published'].includes(i.status)) {
++      const a = obj(i.owner_approval, `${i.id}.owner_approval`);
++      need(a, ['actor', 'at', 'evidence', 'content_hash', 'channel'], `${i.id}.owner_approval`);
++      if (a.actor !== 'owner' || a.content_hash !== hash || a.channel !== i.channel) errors.push(`${i.id}: owner approval missing/stale`);
++    }
++    if (i.status === 'published') {
++      const permission = obj(i.publish_permission, `${i.id}.publish_permission`);
++      need(permission, ['actor', 'at', 'evidence', 'content_hash'], `${i.id}.publish_permission`);
++      if (permission.actor !== 'owner' || permission.content_hash !== hash || !url(i.publication_url)) errors.push(`${i.id}: publication requires separate owner permission and observed HTTPS URL`);
++    }
++  }
++  // Detect dependency cycles, including adaptation chains.
++  const visit = (id, visiting = new Set(), done = new Set()) => {
++    if (visiting.has(id)) {errors.push(`Item dependency cycle at ${id}`);return;}
++    if (done.has(id)) return;
++    visiting.add(id);
++    const i = maps.items.get(id);
++    for (const dep of [...arr(i.dependencies, `${id}.dependencies`), ...(i.adaptation_of ? [i.adaptation_of] : [])]) {
++      if (!maps.items.has(dep)) errors.push(`${id}: unknown dependency ${dep}`); else visit(dep, visiting, done);
++    }
++    visiting.delete(id); done.add(id);
++  };
++  for (const i of lists.items) visit(i.id);
++  for (const s of lists.series) {need(s, ['question', 'reader_outcome', 'status'], s.id);arr(s.item_ids, `${s.id}.item_ids`);for (const id of s.item_ids || []) if (maps.items.get(id)?.series_id !== s.id) errors.push(`${s.id}: inconsistent item ${id}`);}
++  for (const i of lists.items) if (i.series_id && !maps.series.get(i.series_id)?.item_ids?.includes(i.id)) errors.push(`${i.id}: absent in series registry`);
++  for (const m of lists.memory) {
++    need(m, ['rule', 'scope', 'source_id', 'status'], m.id);
++    if (!maps.sources.has(m.source_id)) errors.push(`${m.id}: unknown memory source`);
++    if (!['proposed', 'accepted', 'rejected', 'superseded'].includes(m.status)) errors.push(`${m.id}: invalid memory status`);
++    if (m.status !== 'proposed') {
++      const d = maps.decisions.get(m.decision_id);
++      if (!d || d.actor !== 'owner' || d.target_id !== m.id || d.decision !== m.status) errors.push(`${m.id}: memory requires matching owner decision`);
++    }
++  }
++  for (const d of lists.decisions) {need(d, ['actor', 'at', 'target_id', 'decision', 'evidence'], d.id); if (!ids.has(d.target_id)) errors.push(`${d.id}: unknown decision target`);}
++  for (const s of lists.sessions) {
++    need(s, ['goal', 'updated_at', 'next_action'], s.id);
++    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(s.updated_at || '') || !Number.isFinite(Date.parse(s.updated_at))) errors.push(`${s.id}: updated_at must be an ISO timestamp with timezone`);
++    for (const k of ['assignments','write_sets','versions']) obj(s[k], `${s.id}.${k}`);
++    for (const k of ['completed','blockers','active_items']) arr(s[k], `${s.id}.${k}`);
++    for (const id of s.active_items || []) if (!maps.items.has(id)) errors.push(`${s.id}: unknown active item ${id}`);
++  }
++  return {errors: [...new Set(errors)], warnings: [...new Set(warnings)]};
++}
++export function transition(data, id, to, actor, reason, at = new Date().toISOString()) {
++  const before = validate(data); if (before.errors.length) throw Error(before.errors.join('\n'));
++  const next = structuredClone(data), item = next.items.find(i => i.id === id);
++  if (!item || !registry.transitions[item.status]?.includes(to)) throw Error(`Invalid transition to ${to}`);
++  if (!nonempty(actor) || !nonempty(reason)) throw Error('Actor and reason required');
++  item.history.push({from: item.status, to, at, actor, reason}); item.status = to;
++  const result = validate(next); if (result.errors.length) throw Error(result.errors.join('\n'));
++  return next;
++}
++export function propose(data, id, rule, scope, source_id) {
++  const next = structuredClone(data);
++  next.memory.push({id, rule, scope, source_id, status: 'proposed'});
++  const v = validate(next); if (v.errors.length) throw Error(v.errors.join('\n'));
++  return next;
++}
++export function route(task) {
++  if (!registry.routing[task]) throw Error(`Unknown task ${task}`);
++  return registry.routing[task].map(role => ({role, ...registry.roles[role]}));
++}
++export function context(data) {
++  const result = validate(data); if (result.errors.length) throw Error(result.errors.join('\n'));
++  const sessions = [...data.sessions].sort((a,b) => Date.parse(a.updated_at) - Date.parse(b.updated_at));
++  const checkpoint = sessions.at(-1) || null;
++  const warnings = [...result.warnings];
++  if (checkpoint) for (const [p, hash] of Object.entries(checkpoint.versions)) {
++    const target = path.resolve(ROOT, p);
++    if (path.relative(ROOT, target).startsWith('..') || !fs.existsSync(target) || sha(fs.readFileSync(target)) !== hash) warnings.push(`Source version changed/unavailable: ${p}; reread before continuing`);
++  }
++  return {entrypoints: registry.entrypoints, private_artifacts: ['data.json','voice.json','positioning.json','audience.json','rubrics.json','INDEX.md'], role: registry.roles['chief-editor'], checkpoint, active_items: checkpoint ? data.items.filter(i => checkpoint.active_items.includes(i.id)) : [], memory: data.memory.filter(m => m.status === 'accepted'), proposals: data.memory.filter(m => m.status === 'proposed'), warnings, next_action: checkpoint?.next_action || 'Confirm task and connect permitted sources; no prior checkpoint'};
++}
++export function index(data) {
++  const v = validate(data); if (v.errors.length) throw Error(v.errors.join('\n'));
++  return '# Private editorial index\n\n' + data.items.map(i => `- ${i.id} | ${i.channel} | ${i.status} | ${i.title.replace(/\s+/g,' ')} | data.json#${i.id}`).join('\n') + '\n';
++}
++export function publicIndex() {
++  return '# Редакционный индекс инфраструктуры\n\nГенерируется `node scripts/editorial.mjs public-index`. Рабочий индекс создаётся только приватно.\n\n' + registry.entrypoints.map(p => `- [${p}](../${p})`).join('\n') + '\n\n## Роли\n\n' + Object.values(registry.roles).map(r => `- [${r.canonical}](../${r.canonical})`).join('\n') + '\n\n## Навыки\n\n' + Object.entries(registry.skills).map(([id,p]) => `- [${id}](../${p})`).join('\n') + '\n';
++}
++export function check() {
++  const errors = [], paths = new Set([...registry.entrypoints, ...Object.values(registry.skills)]);
++  for (const [id,r] of Object.entries(registry.roles)) {
++    paths.add(r.canonical); paths.add(r.kilo);
++    for (const s of r.skills) if (!registry.skills[s]) errors.push(`${id}: unknown skill ${s}`);
++    const text = fs.existsSync(path.join(ROOT,r.kilo)) ? fs.readFileSync(path.join(ROOT,r.kilo),'utf8') : '';
++    if (!/^mode: all$/m.test(text) || !text.includes(r.canonical)) errors.push(`${id}: invalid Kilo pointer/mode`);
++  }
++  for (const [task, roles] of Object.entries(registry.routing)) for (const r of roles) if (!registry.roles[r]) errors.push(`${task}: unknown role ${r}`);
++  for (const p of paths) if (!fs.existsSync(path.join(ROOT,p))) errors.push(`Missing: ${p}`);
++  if (registry.pipeline.join('>') !== 'copywriter>humanizer>article-reviewer') errors.push('Existing pipeline changed');
++  for (const [id,p] of Object.entries(registry.skills)) {
++    if (!fs.existsSync(path.join(ROOT,p))) continue;
++    const text = fs.readFileSync(path.join(ROOT,p),'utf8');
++    if (!text.startsWith(`---\nname: ${id}\n`) || !/^description: .+$/m.test(text)) errors.push(`${id}: invalid skill frontmatter`);
++    // Managed skill descriptions use JSON strings, a valid YAML subset; avoid colon-space ambiguity.
++    const header=text.split('\n---\n')[0];
++    try {const description=JSON.parse(header.match(/^description: (.+)$/m)?.[1] || 'null');if(!nonempty(description))throw Error();}
++    catch {errors.push(`${id}: description must be a quoted JSON/YAML string`);}
++    if (!['copywriter','humanizer','article-reviewer'].includes(id)) for (const section of ['Назначение','Условия активации','Входные данные','Алгоритм','Выходные артефакты','Ограничения','Критерии качества']) if (!text.includes(`## ${section}`)) errors.push(`${id}: missing ${section}`);
++  }
++  // Check relative Markdown links in this harness, including role pointers.
++  const docs = [...paths, 'editorial/INDEX.md', 'editorial/policy.md', 'editorial/acceptance.md', 'editorial/data-contract.md', 'editorial/site-release.md', ...['codex','chatgpt-work','kilo'].map(s=>`editorial/adapters/${s}.md`)];
++  for (const p of new Set(docs)) {
++    if (!fs.existsSync(path.join(ROOT,p))) {errors.push(`Missing: ${p}`);continue;}
++    const text = fs.readFileSync(path.join(ROOT,p),'utf8');
++    for (const m of text.matchAll(/\]\(([^\s)]+)\)/g)) {
++      const ref = m[1].split('#')[0]; if (!ref || /^[a-z]+:/i.test(ref)) continue;
++      if (!fs.existsSync(path.resolve(ROOT,path.dirname(p),ref))) errors.push(`${p}: broken link ${ref}`);
++    }
++  }
++  const sourceMap = read(path.join(ROOT,'editorial/sources.json'));
++  const sourceIds = new Set();
++  for (const s of sourceMap.sources) {
++    if (sourceIds.has(s.id)) errors.push(`Duplicate source-map id ${s.id}`);sourceIds.add(s.id);
++    if (!fs.existsSync(path.join(ROOT,s.path))) errors.push(`Missing source-map path ${s.path}`);
++  }
++  const empty = read(path.join(ROOT,'editorial/templates/workspace.json'));
++  if (validate(empty).errors.length || collections.some(k => empty[k].length)) errors.push('Public workspace template must be empty');
++  for (const name of ['voice','audience','positioning','rubrics']) {
++    const t = read(path.join(ROOT,`editorial/templates/${name}.json`));
++    if (t.status !== 'unconfirmed' || t.entries.length || t.evidence.length || t.open_questions.length) errors.push(`Public ${name} template must be empty`);
++  }
++  if (fs.readFileSync(path.join(ROOT,'editorial/INDEX.md'),'utf8') !== publicIndex()) errors.push('Stale public index');
++  return errors;
++}
++async function main() {
++  const [cmd, ...args] = process.argv.slice(2);
++  const option = key => { const n=args.indexOf(`--${key}`);return n<0?undefined:args[n+1]; };
++  if (cmd === 'check') {const e=check();if(e.length)throw Error(e.join('\n'));console.log('PASS harness integrity, role/skill links, templates, index');return;}
++  if (cmd === 'public-index') {fs.writeFileSync(path.join(ROOT,'editorial/INDEX.md'),publicIndex());return;}
++  if (cmd === 'route') {console.log(JSON.stringify(route(args[0]),null,2));return;}
++  const root = privateRoot(option('private-root') || process.env.EDITORIAL_PRIVATE_ROOT);
++  if (cmd === 'init') {init(root);console.log('Empty private workspace ready');return;}
++  if (cmd === 'lock') {fs.mkdirSync(path.join(root,'.write-lock'),{mode:0o700});console.log('Lock acquired; unlock after manual edit');return;}
++  if (cmd === 'unlock') {fs.rmdirSync(path.join(root,'.write-lock'));return;}
++  if (cmd === 'transition' || cmd === 'memory-propose') {
++    locked(root, () => {
++      const data=loadData(root);
++      save(root, cmd === 'transition' ? transition(data,args[0],args[1],option('actor'),option('reason')) : propose(data,args[0],option('rule'),option('scope'),option('source')));
++    });console.log('Saved private state');return;
++  }
++  const data = loadData(root);
++  if (cmd === 'validate') {const v=validateWorkspace(root);console.log(JSON.stringify(v,null,2));if(v.errors.length)process.exitCode=1;return;}
++  if (cmd === 'hash') {const i=data.items.find(i=>i.id===args[0]);if(!i)throw Error('Unknown publication');console.log(contentHash(i,data));return;}
++  if (cmd === 'context') {const v=validateWorkspace(root);if(v.errors.length)throw Error(v.errors.join('\n'));console.log(JSON.stringify(context(data),null,2));return;}
++  if (cmd === 'index') {locked(root,()=>fs.writeFileSync(path.join(root,'INDEX.md'),index(loadData(root)),{mode:0o600}));console.log('Private index refreshed');return;}
++  throw Error('Commands: check, public-index, route TASK, init, validate, context, index, hash ID, transition ID STATUS --actor ACTOR --reason REASON, memory-propose ID --rule RULE --scope SCOPE --source ID, lock, unlock');
++}
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(e=>{console.error(e.message);process.exitCode=1;});
+diff --git a/scripts/editorial.test.mjs b/scripts/editorial.test.mjs
+new file mode 100644
+index 0000000..065fdf1
+--- /dev/null
++++ b/scripts/editorial.test.mjs
+@@ -0,0 +1,133 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {execFileSync} from 'node:child_process';
++import {ROOT, registry, check, init, privateRoot, loadData, validate, validateWorkspace, transition, propose, route, context, contentHash, locked, index} from './editorial.mjs';
++import {allowed, stage, verify, OUTPUT} from './stage-public-site.mjs';
++const empty = () => JSON.parse(fs.readFileSync(path.join(ROOT,'editorial/templates/workspace.json')));
++function fixture() {
++  const d=empty();
++  d.sources.push({id:'SRC-001',kind:'synthetic',locator:'Synthetic case: fallback design',revision:'fixture-v1',checked_at:'2026-12-02',disclosure:'public'});
++  d.facts.push({id:'FACT-001',claim:'В учебной системе предусмотрен резервный провайдер.',source_id:'SRC-001',evidence:'Synthetic case explicitly describes a backup provider',status:'verified',scope:'synthetic fixture only'});
++  d.items.push({id:'POST-001',title:'Резервный путь',channel:'telegram',thesis:'Когда нужен резервный провайдер',reader_problem:'Как продолжить при отказе',novel_angle:'Границы fallback',audience:'Учебный пример',writer:'writer-session',status:'idea',history:[{from:null,to:'idea',at:'2026-12-02',actor:'chief-editor',reason:'Synthetic acceptance'}],draft:'В учебной системе предусмотрен резервный провайдер. [[fact:FACT-001]]',claims:[{fact_id:'FACT-001',text:'В учебной системе предусмотрен резервный провайдер.'}],dependencies:[],brief:{goal:'Объяснить fallback',format:'Короткий пост',reviewer:'reviewer-session',acceptance:['Утверждения имеют источники'],write_set:['drafts/POST-001.md']},duplicate_check:{checked_ids:[],verdict:'unique',reason:'Only synthetic item in test archive',reviewer:'reviewer-session'}});
++  return d;
++}
++function advance(d,to) {
++  for(const s of ['brief','research','draft','review','owner_review','approved','published']) {
++    d=transition(d,'POST-001',s,'chief-editor','Synthetic test progression');
++    if(s===to)return d;
++  }
++  throw Error('Unknown target');
++}
++test('01 integrity, entrypoints, canonical roles and existing pipeline',()=>{
++  assert.deepEqual(check(),[]);
++  assert.deepEqual(registry.pipeline,['copywriter','humanizer','article-reviewer']);
++  assert.equal(Object.keys(registry.roles).length,7);
++});
++test('02 chief editor routes draft to researcher, editor, independent reviewer',()=>{
++  assert.deepEqual(route('draft').map(r=>r.role),['researcher','editor','reviewer']);
++  assert.throws(()=>route('publish'));
++});
++test('03 case extraction records bounded provenance; source cannot disappear',()=>{
++  const d=fixture();assert.deepEqual(validate(d).errors,[]);
++  d.sources=[];assert.match(validate(d).errors.join('\n'),/unknown source/);
++});
++test('04 supported draft reaches review, claim marker and matching text required',()=>{
++  assert.deepEqual(validate(advance(fixture(),'review')).errors,[]);
++  const d=fixture();d.items[0].draft='Wrong text';
++  assert.match(validate(d).errors.join('\n'),/claim text absent|missing fact marker/);
++});
++test('05 unsupported factual statement blocks review, not merely a warning',()=>{
++  const d=fixture();d.facts[0].status='hypothesis';
++  assert.throws(()=>advance(d,'review'),/unsupported claim/);
++  const noSource=fixture();noSource.items[0].claims.push({fact_id:'FACT-MISSING',text:'invented result'});
++  assert.match(validate(noSource).errors.join('\n'),/missing fact/);
++});
++test('06 owner feedback is a proposal; acceptance requires explicit decision',()=>{
++  const d=propose(fixture(),'MEM-001','Do not promise uptime','synthetic','SRC-001');
++  assert.equal(d.memory[0].status,'proposed');
++  assert.equal(context(d).memory.length,0);assert.equal(context(d).proposals.length,1);
++  d.memory[0].status='accepted';assert.match(validate(d).errors.join('\n'),/owner decision/);
++  d.memory[0].decision_id='DEC-001';d.decisions.push({id:'DEC-001',actor:'owner',at:'2026-12-02',target_id:'MEM-001',decision:'rejected',evidence:'Synthetic rejection'});
++  assert.match(validate(d).errors.join('\n'),/matching owner decision/);
++  d.decisions[0].decision='accepted';assert.deepEqual(validate(d).errors,[]);
++});
++test('07 context restored by a new process from persistent private checkpoint',()=>{
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),'editorial-test-'));
++  try {
++    init(root);const d=fixture();d.sessions.push({id:'SESSION-001',goal:'Resume synthetic draft',updated_at:'2026-12-02T10:00:00Z',next_action:'Run independent review',assignments:{editor:'writer-session',reviewer:'reviewer-session'},write_sets:{editor:['drafts/POST-001.md'],reviewer:['reviews/POST-001.md']},versions:{},completed:['Synthetic evidence assembled'],blockers:[],active_items:['POST-001']});
++    fs.writeFileSync(path.join(root,'data.json'),JSON.stringify(d));
++    const restored=JSON.parse(execFileSync(process.execPath,['scripts/editorial.mjs','context','--private-root',root],{cwd:ROOT,encoding:'utf8'}));
++    assert.equal(restored.next_action,'Run independent review');assert.equal(restored.active_items[0].id,'POST-001');
++    assert.match(index(d),/POST-001/);
++    init(root);assert.equal(loadData(root).items.length,1); // No overwriting during resume.
++  } finally {fs.rmSync(root,{recursive:true,force:true});}
++});
++test('08 invalid transitions, duplicate IDs, duplicate theses and dependency cycles fail',()=>{
++  assert.throws(()=>transition(fixture(),'POST-001','approved','chief-editor','Skip'),/Invalid transition/);
++  const duplicate=fixture();duplicate.items.push(structuredClone(duplicate.items[0]));assert.match(validate(duplicate).errors.join('\n'),/Duplicate id/);
++  const repeat=fixture(), item=structuredClone(repeat.items[0]);item.id='POST-002';repeat.items.push(item);assert.match(validate(repeat).errors.join('\n'),/duplicate thesis/);
++  const cycle=fixture();cycle.items[0].dependencies=['POST-001'];assert.match(validate(cycle).errors.join('\n'),/cycle/);
++});
++test('09 independent review and exact-version owner approval enforced',()=>{
++  let d=advance(fixture(),'review');assert.throws(()=>transition(d,'POST-001','owner_review','chief-editor','ready'),/review/);
++  d.items[0].review={reviewer:'writer-session',verdict:'accepted',content_hash:contentHash(d.items[0],d),evidence:'Synthetic review'};
++  assert.throws(()=>transition(d,'POST-001','owner_review','chief-editor','ready'),/independent review/);
++  d.items[0].review.reviewer='reviewer-session';d=transition(d,'POST-001','owner_review','chief-editor','Synthetic independent acceptance');
++  assert.throws(()=>transition(d,'POST-001','approved','chief-editor','ready'),/owner_approval|owner approval/);
++  d.items[0].owner_approval={actor:'owner',at:'2026-12-02',evidence:'Synthetic owner approval (fixture only)',content_hash:contentHash(d.items[0],d),channel:'telegram'};
++  d=transition(d,'POST-001','approved','chief-editor','Synthetic owner approval');
++  const changedTitle=structuredClone(d);changedTitle.items[0].title='Unapproved factual promise';assert.match(validate(changedTitle).errors.join('\n'),/stale/);
++  d.facts[0].evidence='Changed evidence after approval';assert.match(validate(d).errors.join('\n'),/stale/);
++});
++test('13 valid unstarted idea and malformed nested structures yield diagnostics',()=>{
++  const d=fixture();delete d.items[0].draft;d.items[0].claims=[];assert.deepEqual(validate(d).errors,[]);
++  for(const [field,value] of [['claims',[null]],['history',[null]],['thesis',42],['duplicate_check',{checked_ids:{}}],['dependencies',{}]]) {
++    const bad=fixture();bad.items[0][field]=value;assert(validate(bad).errors.length>0,field);
++  }
++});
++test('14 restore orders checkpoint instants across timezones and rejects invalid timestamps',()=>{
++  const d=fixture();
++  const s={id:'SESSION-OLD',goal:'Synthetic',updated_at:'2026-12-02T15:00:00+03:00',next_action:'old',assignments:{},write_sets:{},versions:{},completed:[],blockers:[],active_items:[]};
++  d.sessions=[s,{...s,id:'SESSION-NEW',updated_at:'2026-12-02T13:00:00Z',next_action:'new'}];
++  assert.equal(context(d).next_action,'new');
++  d.sessions[1].updated_at='tomorrow';assert.match(validate(d).errors.join('\n'),/ISO timestamp/);
++});
++test('15 private models require fields and cannot be marked approved without evidence',()=>{
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),'editorial-models-'));
++  try {
++    init(root);assert.deepEqual(validateWorkspace(root).errors,[]);
++    fs.writeFileSync(path.join(root,'voice.json'),JSON.stringify({status:'approved',entries:[],evidence:[],open_questions:[]}));
++    assert.match(validateWorkspace(root).errors.join('\n'),/approved model requires/);
++    fs.unlinkSync(path.join(root,'audience.json'));assert.match(validateWorkspace(root).errors.join('\n'),/model file missing/);
++  }finally{fs.rmSync(root,{recursive:true,force:true});}
++});
++test('10 published requires separate permission and observed URL; CLI never sends',()=>{
++  let d=advance(fixture(),'review');const i=d.items[0], hash=contentHash(i,d);
++  i.review={reviewer:'reviewer-session',verdict:'accepted',content_hash:hash,evidence:'Synthetic review'};
++  d=transition(d,i.id,'owner_review','chief-editor','reviewed');
++  d.items[0].owner_approval={actor:'owner',at:'2026-12-02',evidence:'Synthetic owner approval',content_hash:hash,channel:'telegram'};
++  d=transition(d,i.id,'approved','chief-editor','approved');
++  assert.throws(()=>transition(d,i.id,'published','chief-editor','observed'),/publication|publish_permission/);
++  d.items[0].publish_permission={actor:'owner',at:'2026-12-02',evidence:'Synthetic separate send instruction',content_hash:hash};
++  d.items[0].publication_url='https://example.invalid/synthetic-post';
++  assert.equal(transition(d,i.id,'published','chief-editor','Synthetic observed publication').items[0].status,'published');
++});
++test('11 private storage inside repository, symlink escape and concurrent writes prohibited',()=>{
++  assert.throws(()=>privateRoot(path.join(ROOT,'editorial-private')),/outside/);
++  assert.throws(()=>privateRoot('relative'),/absolute/);
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),'editorial-lock-'));
++  try {init(root);locked(root,()=>assert.throws(()=>locked(root,()=>{}),/conflict/));assert(!fs.existsSync(path.join(root,'.write-lock')));
++    fs.symlinkSync(ROOT,path.join(root,'checkout'));assert.throws(()=>privateRoot(path.join(root,'checkout','secret')),/outside/);
++  } finally {fs.rmSync(root,{recursive:true,force:true});}
++});
++test('12 public export excludes instructions/drafts, preserves homepage and detects tampering',()=>{
++  for(const p of ['editorial/registry.json','docs/career-profile.md','.kilo/agents/editor.md','site-pages/team-ai-enablement/vc-article-draft.md','assets/data.json','site-pages/private/notes.html'])assert.equal(allowed(p),false,p);
++  const count=stage();assert(count>0);assert.equal(verify(),count);
++  assert.equal(fs.readFileSync(path.join(OUTPUT,'index.html'),'utf8'),fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));
++  const injected=path.join(OUTPUT,'private.html');fs.writeFileSync(injected,'EDITORIAL_PRIVATE_ROOT');
++  try {assert.throws(()=>verify(),/file list/);}finally{fs.unlinkSync(injected);}
++  assert.equal(verify(),count);
++});
+diff --git a/scripts/stage-public-site.mjs b/scripts/stage-public-site.mjs
+new file mode 100644
+index 0000000..9273691
+--- /dev/null
++++ b/scripts/stage-public-site.mjs
+@@ -0,0 +1,93 @@
++#!/usr/bin/env node
++// Build a static artifact from tracked public files, never from a recursive checkout copy.
++import fs from 'node:fs';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import {execFileSync} from 'node:child_process';
++import {fileURLToPath} from 'node:url';
++import {ROOT} from './editorial.mjs';
++export const OUTPUT = path.join(ROOT, 'dist/site');
++const roots = new Set(['assets','images','site-pages','webinars','curs','alt','downloads','landing','pir-s','resume','cases']);
++const extensions = new Set(['.html','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.gif','.webp','.avif','.svg','.ico','.woff','.woff2','.ttf','.otf','.mp3','.wav','.mp4','.webm','.pdf','.zip','.txt','.xml','.webmanifest']);
++const forbiddenParts = /^(?:editorial|editorial-private|\.editorial-private|drafts?|private|runtime|node_modules|\.git|\.agents|\.kilo|\.hermes|\.sourcecraft|scripts|docs|vc|plans)$/i;
++export function allowed(p) {
++  const parts=p.split('/'), base=parts.at(-1);
++  if (p === '.nojekyll') return true;
++  if (parts.some(x=>x.startsWith('.') || forbiddenParts.test(x))) return false;
++  if (/(?:^|[-_.])(?:draft|internal|private|checkpoint)(?:[-_.]|$)/i.test(base)) return false;
++  if (['package.json','package-lock.json','data.json','voice.json','positioning.json','audience.json','rubrics.json'].includes(base)) return false;
++  if (parts.length === 1) return path.extname(p) === '.html' || ['robots.txt','sitemap.xml'].includes(p);
++  return roots.has(parts[0]) && extensions.has(path.extname(p).toLowerCase());
++}
++export function selected() {
++  return execFileSync('git',['ls-files','-z'],{cwd:ROOT,encoding:'utf8'}).split('\0').filter(p=>p && allowed(p)).sort();
++}
++const hash = p => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
++function safeFile(root,p) {
++  let current=root;
++  for (const part of p.split('/')) {
++    current=path.join(current,part);
++    if(fs.lstatSync(current).isSymbolicLink())throw Error(`Symlink prohibited: ${p}`);
++  }
++  if(!fs.statSync(current).isFile())throw Error(`Not regular file: ${p}`);
++  if(['.html','.js','.mjs','.json','.txt','.xml','.svg'].includes(path.extname(p))) {
++    const text=fs.readFileSync(current,'utf8');
++    if (/EDITORIAL_PRIVATE_ROOT|\[\[fact:|"owner_approval"\s*:|"publish_permission"\s*:|"write_sets"\s*:/.test(text)) throw Error(`Editorial runtime content in artifact: ${p}`);
++  }
++  return current;
++}
++function walk(root,p='') {
++  const out=[];
++  for(const name of fs.readdirSync(path.join(root,p))) {
++    const child=p?`${p}/${name}`:name, stat=fs.lstatSync(path.join(root,child));
++    if(stat.isSymbolicLink())throw Error(`Symlink prohibited: ${child}`);
++    if(stat.isDirectory())out.push(...walk(root,child));else out.push(child);
++  }
++  return out.sort();
++}
++export function verify(output=OUTPUT, files=selected()) {
++  const actual=walk(output);
++  if(JSON.stringify(actual)!==JSON.stringify(files))throw Error('Artifact file list differs from allowed tracked source files');
++  for(const p of files) {
++    if(!allowed(p))throw Error(`Forbidden artifact path: ${p}`);
++    const src=safeFile(ROOT,p), dst=safeFile(output,p);
++    if(hash(src)!==hash(dst))throw Error(`Artifact hash mismatch: ${p}`);
++  }
++  if(!fs.existsSync(path.join(output,'index.html')))throw Error('No homepage in artifact');
++  const missing=removedReferences(output,files);
++  if(missing.length)throw Error(`Export removed existing public references:\n${missing.join('\n')}`);
++  return files.length;
++}
++export function removedReferences(output,files) {
++  const tracked=new Set(execFileSync('git',['ls-files','-z'],{cwd:ROOT,encoding:'utf8'}).split('\0'));
++  const problems=[];
++  for(const p of files.filter(p=>p.endsWith('.html') || p.endsWith('.css'))) {
++    const text=fs.readFileSync(path.join(ROOT,p),'utf8');
++    const refs=[...text.matchAll(/(?:href|src)\s*=\s*["']([^"']+)["']|url\(\s*["']?([^\s)"']+)/g)].map(m=>m[1]||m[2]);
++    for(let ref of refs) {
++      if(/^(?:[a-z]+:|\/\/|#)/i.test(ref))continue;
++      try {ref=decodeURIComponent(ref.split(/[?#]/)[0]);}catch{continue;}
++      if(!ref)continue;
++      const target=path.posix.normalize(ref.startsWith('/')?ref.slice(1):path.posix.join(path.posix.dirname(p),ref));
++      // Private/source formats are intentionally unavailable. Catch regressions to real public resources.
++      if(tracked.has(target) && allowed(target) && !fs.existsSync(path.join(output,target)))problems.push(`${p} -> ${target}`);
++      if(tracked.has(target) && !allowed(target) && ['.html','.css','.js','.png','.jpg','.svg','.woff2'].includes(path.extname(target)))problems.push(`${p} -> ${target} (filtered public resource)`);
++    }
++  }
++  return [...new Set(problems)];
++}
++export function stage() {
++  // Only this fixed generated directory can be removed, never a caller-provided path.
++  const dist=path.dirname(OUTPUT);
++  if(fs.existsSync(dist) && fs.lstatSync(dist).isSymbolicLink())throw Error('dist symlink prohibited');
++  if(fs.existsSync(OUTPUT) && fs.lstatSync(OUTPUT).isSymbolicLink())throw Error('Output symlink prohibited');
++  const files=selected();
++  for(const p of files)safeFile(ROOT,p); // Preflight before replacing previous artifact.
++  fs.rmSync(OUTPUT,{recursive:true,force:true});fs.mkdirSync(OUTPUT,{recursive:true});
++  for(const p of files) {const dst=path.join(OUTPUT,p);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.copyFileSync(path.join(ROOT,p),dst);}
++  return verify();
++}
++if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
++  try {const count=process.argv.includes('--check')?verify():stage();console.log(`PASS public artifact: ${count} files; no editorial runtime/instructions; exact source hashes`);}
++  catch(e){console.error(e.message);process.exitCode=1;}
++}
+-- 
+2.56.1
+
+
+From fed22e918e7d9735e6d37fb204d4a7d4535c915e Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 2 Dec 2026 19:19:41 +0300
+Subject: [PATCH 2/2] docs(editorial): record audit, independent review and
+ acceptance evidence
+
+---
+ docs/reports/HARNESS-001.md              | 166 +++++++++++++++++++++++
+ editorial/evidence/agent-acceptance.json |  63 +++++++++
+ 2 files changed, 229 insertions(+)
+ create mode 100644 docs/reports/HARNESS-001.md
+ create mode 100644 editorial/evidence/agent-acceptance.json
+
+diff --git a/docs/reports/HARNESS-001.md b/docs/reports/HARNESS-001.md
+new file mode 100644
+index 0000000..5b4970d
+--- /dev/null
++++ b/docs/reports/HARNESS-001.md
+@@ -0,0 +1,166 @@
++# HARNESS-001 — отчёт оркестратору
++
++Дата: 2026-12-02. Репозиторий: https://github.com/nikolai-karpov/my-website . База: `647652c50f0cb5f3138a01de1cf3c5c67918975f`. Рабочая ветка: `editorial/harness-init` (локальная). Реализация: `04e2169302e58ab022942e615692da169433b69a`. Merge и публикация не выполнялись.
++
++## Полномочия и результат доставки
++
++| Операция | Фактический результат |
++|---|---|
++| GitHub read / clone | PASS: репозиторий клонирован, полная история доступна |
++| Metadata | admin/push=true; это права пользователя, не доказательство scope интеграции |
++| GitHub connector create_branch | FAIL: 403 Resource not accessible by integration |
++| Локальные branch/files/commits | PASS: editorial/harness-init, файлы и commit созданы |
++| Git push | FAIL: could not read Username; terminal prompts disabled; gh auth status также не авторизован |
++| Браузер | GitHub открыт, сессия не авторизована; секреты не запрашивались; никаких изменений через UI |
++| Remote branch / PR | NOT CREATED: нет опубликованного head, поэтому корректной ссылки на рабочую удалённую ветку/PR нет |
++
++Безопасные доступные способы записи проверены; ограничения авторизации не обходились. Подготовлен fallback: format-patch, полный комплект изменённых файлов, apply-инструкция и готовый текст PR. Коммиты пока только локальные; после применения `git am` SHA может отличаться. main не изменён.
++
++## Аудит существующей системы
++
++Канонические роли найдены в docs/roles/editor.md, reviewer.md, web-designer.md; их содержание сохранено и расширено ссылкой на editorial. Существующий конвейер Copywriter → Humanizer → Article Reviewer сохранён. Исправлена валидность YAML description у этих трёх навыков без изменения текстовых инструкций. Корневой AGENTS.md уже выполнял routing; добавлен вход в редакционную область.
++
++Каноническая структура docs/roles/ + .agents/skills/ сохранена. Упомянутые в AGENTS.md регистрации .kilo/agents/ отсутствовали в tracked Git, вся .kilo/ игнорировалась. Созданы только семь безопасных файлов-указателей mode: all и узкие gitignore-исключения; локальное состояние Kilo по-прежнему не отслеживается.
++
++Источники проверены по карте editorial/sources.json: ABOUT_ME.md, career-profile, старое и актуальное резюме, for-website-cases, cases/, публикации, Habr/VC-материалы и webinars/. docs/resume.md явно устарел; актуальность резюме уточняется через resume/VERSION.md и resume/Nikolai_Karpov_Resume.md. ABOUT_ME и карьерный профиль содержат помеченные внутренние сведения: в новые публичные реестры они не копировались. В cases/ смешаны авторские и мировые кейсы; мировые исследования не доказывают опыт автора. Наличие черновика в public Git не делает его согласованным для нового раскрытия. Есть расхождения между карьерным каноном и более поздними решениями конкретной статьи — нужен article-scoped source revision, а не автоматическое перезаписывание истории.
++
++Ранее действовали статическая HTML/CSS/JS-публикация, GitHub Pages с загрузкой всего корня, Python-проверки карьерного комплекта и Playwright. Специального редакционного реестра, приватного checkpoint и проверяемых переходов не было. Общее управление памятью в учебных материалах не было рабочим editorial storage. По последнему указанию владельца изменения ограничены GitHub; конфигурация другого хостинга возвращена точно к базе и больше не изменялась.
++
++## Архитектура и полномочия
++
++Реестр editorial/registry.json — единственный источник routing, ролей, skill-связей, pipeline и переходов. Четыре новые роли: chief-editor, expertise-analyst, researcher, content-analyst. Три расширенные: editor, reviewer, web-designer. Дизайнер сохраняет согласованный смысл, независимый ревьюер не редактирует свой черновик. Главный редактор выдаёт брифы и интегрирует результаты; один писатель на артефакт, общая атомарная блокировка data.json, assignments/write_sets в checkpoint. Независимые чтения/исследования могут выполняться параллельно; конфликтующие записи интегрируются последовательно.
++
++Приватные данные подключаются через внешний EDITORIAL_PRIVATE_ROOT. Путь внутри checkout или через symlink обратно в него отвергается. Файлы создаются 0600, root 0700, запись data.json атомарная. Ни private repo, ни облачный постоянный том не создавались. Долговременность и backup обеспечивает существующее подключённое хранилище; scratch учебного теста не объявлен постоянной памятью.
++
++В public Git — безопасная инфраструктура, карта путей, пустые модели и шаблоны. Рабочие sources/facts/items/series/memory/decisions/sessions хранятся приватно. Банк идей и контент-план — разные состояния items, без дополнительной дублирующей БД. Голос, позиционирование, аудитория и рубрики оставлены unconfirmed, пустые: авторские предпочтения не выдумывались.
++
++Факты имеют точный locator/revision/evidence, статус и отдельное право раскрытия. Текст связан с facts маркерами; семантическую полноту проверяет независимый агент. Hash связывает title, channel, draft, claims и использованные доказательства с review и owner approval. Для published требуется отдельное разрешение отправки и наблюдённый URL. CLI не содержит сетевых вызовов или отправки в Telegram/Habr/VC. Проверка структуры не аутентифицирует человека: ложные approvals запрещены протоколом, а не криптографически невозможны.
++
++GitHub Pages теперь загружает только dist/site из tracked публичных файлов. Есть preflight, запрет symlink и runtime-маркеров, сверка списка/хешей, сохранности существующих публичных href/src/url. Инъекция постороннего файла выявляется тестом. Существующие статические страницы не менялись. Прошлые чувствительные файлы в Git-истории автоматически не удалялись.
++
++## Навыки и инструменты
++
++Десять новых skills: expertise-extract, author-interview, author-voice, series-manager, channel-adapt, fact-provenance, editorial-memory, editorial-brief, publication-analytics, semantic-dedup. У каждого есть назначение, активация, вход, алгоритм, выход, ограничения, критерии. Три исходных навыка переиспользуются. Рабочая семантическая дедупликация — задача агента; инструмент блокирует точный thesis+channel и даёт кандидатов между каналами.
++
++`scripts/editorial.mjs`: check, public-index, route, init, validate, context, index, hash, transition, memory-propose, lock/unlock. Проверяет ID/поля/ссылки/статусы/переходы/источники/актуальность ревью/решения памяти/модели. `scripts/stage-public-site.mjs`: сборка и проверка публичного артефакта. `scripts/editorial.test.mjs`: 15 проверок. Зависимостей не добавлено; используется Node.js проекта. JSON контракты и схемы полей описаны в editorial/data-contract.md; обычная JSON Schema-библиотека не вводилась ради малого offline-инструмента.
++
++## Запуск главного редактора
++
++Общие первые команды из корня checkout:
++
++```bash
++npm run editorial:check
++npm run editorial:test
++export EDITORIAL_PRIVATE_ROOT=/absolute/private/path/outside/public/checkouts
++node scripts/editorial.mjs init
++node scripts/editorial.mjs context
++```
++
++Промпт: «Главный редактор: прочитай AGENTS.md, docs/AGENTS.md, editorial/AGENTS.md, editorial/registry.json и docs/roles/chief-editor.md. Восстанови подключённый private checkpoint, назови goal, active item, write sets и next_action. Продолжи доступную работу; публикацию не выполняй без отдельного согласования точной версии».
++
++| Среда | Адаптер и действие |
++|---|---|
++| Codex | editorial/adapters/codex.md; открыть checkout ветки, подтвердить фактически прочитанные пути, выполнить context |
++| ChatGPT Work | editorial/adapters/chatgpt-work.md; предоставить repo и отдельно разрешённый private источник; если терминал/данные недоступны, этапы NOT RUN |
++| Kilo Code | editorial/adapters/kilo.md; выбрать chief-editor из .kilo/agents/chief-editor.md, mode: all; проверить появление в UI |
++
++Адаптеры — ссылки на канон, не копии ролей. В этой среде live-обнаружение ролей интерфейсами Kilo/Codex/Work не проверено; файлы не представлены как установленный персональный плагин.
++
++## Приёмочные сценарии
++
++| № | Сценарий | Результат и фактическое свидетельство |
++|---|---|---|
++| 1 | Новая сессия загружает инструкции | PASS: свежий агент context_restore без истории прочитал канон и восстановил checkpoint; UI конкретных клиентов NOT RUN |
++| 2 | Главный редактор выбирает исполнителей | PASS: route expertise/draft/feedback в учебном прогоне и автотест 02 |
++| 3 | Извлечение знаний из кейса | PASS: один bounded author_reported fact из hr-n8n-agent.html:157–164; источник/ревизия/ограничения сохранены приватно |
++| 4 | Черновик по источникам | PASS для закрытого draft: канонический конвейер выполнен последовательно; не заявлена независимая верификация portfolio self-report или готовность к публикации |
++| 5 | Ревьюер видит неподтверждённое | PASS: другой агент выявил выдуманные гарантию доступности и экономию в синтетическом тексте, указал основания |
++| 6 | Отзыв становится предложением памяти | PASS: MEM-FALLBACK остался proposed, не утверждённым правилом |
++| 7 | Новая сессия восстанавливает работу | PASS: свежий агент восстановил SESSION-ACCEPTANCE, POST-FALLBACK, draft, next_action, ограничения; 26 версий и обе source revisions совпали |
++| 8 | Существующая обвязка сайта | PASS в статической/CLI-области: исходный конвейер, 621 файл, bundle verify, 10 regression, CSS lint. Legacy build FAIL на отсутствующем в базе SCSS; browser assertions NOT RUN |
++| 9 | Внутренние материалы вне public artifact | PASS для GitHub export: список/хеши/ссылки/запреты и негативный injection test. Другие хостинги вне текущего scope |
++| 10 | Автопроверки | PASS: 15/15, harness integrity, 13 YAML frontmatter, export/check, diff check |
++
++Учебный draft не публиковался, полный архивный semantic dedup не выполнялся. Независимое ревью учебного готового draft — NOT RUN; отдельно выполнен negative reviewer-сценарий и независимый аудит реализации. Измерений workflow/SLA/экономики не было. Реальные агрегированные метрики не предоставлены — эффективность публикаций NOT RUN. Подробные безопасные результаты: editorial/evidence/automated-checks.json, agent-acceptance.json, bundle-ui.json.
++
++## Независимое ревью реализации
++
++Ревьюер проверил исходники, diff, негативные примеры и исправления; блокирующих замечаний после исправлений не осталось. Исправлены YAML-описания навыков, undefined draft в hash, привязка заголовка к approval, соответствие owner decision и memory status, diagnostics повреждённых shapes, фильтр публичных ресурсов, порядок checkpoint с разными timezone. Финальная небольшая дельта validateWorkspace/context также проверена независимо.
++
++## Следующий этап и ограничения
++
++1. В авторизованном GitHub checkout применить patch, проверить diff/тесты, push рабочей ветки и создать PR. Не делать merge автоматически.
++2. Подключить существующее постоянное приватное хранилище и проверить сохранность/backup. Нового private repo нет.
++3. Главному редактору провести короткое интервью: цель Telegram, аудитория, рубрики, частота и 2–3 согласованных образца голоса. Сначала подтвердить модели, затем выбрать первую серию; не начинать массовую генерацию с unconfirmed позиционированием.
++4. Выбрать один кейс с разрешённым раскрытием, завершить отдельное независимое ревью, получить согласование точного текста и лишь затем публиковать вручную. Метрики с источником и окном наблюдения добавить после фактического выпуска.
++5. Отдельно решить судьбу прежних чувствительных/неопубликованных файлов в публичной Git-истории; новая инфраструктура не исправляет прошлое раскрытие. Никакого удаления истории без отдельного поручения.
++6. Отдельная техническая задача: привести устаревший SCSS build к текущему сайту; live UI и deploy повторить в среде с браузером/авторизацией.
++
++## Точные пути созданных и изменённых файлов
++
++A — создан, M — изменён. Пути от корня репозитория. Следующий коммит добавляет сам отчёт и безопасные результаты агентной приёмки.
++
++| Статус | Путь |
++|---|---|
++| M | `.agents/skills/article-reviewer/SKILL.md` |
++| A | `.agents/skills/author-interview/SKILL.md` |
++| A | `.agents/skills/author-voice/SKILL.md` |
++| A | `.agents/skills/channel-adapt/SKILL.md` |
++| M | `.agents/skills/copywriter/SKILL.md` |
++| A | `.agents/skills/editorial-brief/SKILL.md` |
++| A | `.agents/skills/editorial-memory/SKILL.md` |
++| A | `.agents/skills/expertise-extract/SKILL.md` |
++| A | `.agents/skills/fact-provenance/SKILL.md` |
++| M | `.agents/skills/humanizer/SKILL.md` |
++| A | `.agents/skills/publication-analytics/SKILL.md` |
++| A | `.agents/skills/semantic-dedup/SKILL.md` |
++| A | `.agents/skills/series-manager/SKILL.md` |
++| A | `.github/workflows/editorial.yml` |
++| M | `.github/workflows/pages.yml` |
++| M | `.gitignore` |
++| A | `.kilo/agents/chief-editor.md` |
++| A | `.kilo/agents/content-analyst.md` |
++| A | `.kilo/agents/editor.md` |
++| A | `.kilo/agents/expertise-analyst.md` |
++| A | `.kilo/agents/researcher.md` |
++| A | `.kilo/agents/reviewer_editor.md` |
++| A | `.kilo/agents/web-designer.md` |
++| M | `AGENTS.md` |
++| M | `docs/AGENTS.md` |
++| A | `docs/reports/HARNESS-001.md` |
++| A | `docs/roles/chief-editor.md` |
++| A | `docs/roles/content-analyst.md` |
++| M | `docs/roles/editor.md` |
++| A | `docs/roles/expertise-analyst.md` |
++| A | `docs/roles/researcher.md` |
++| M | `docs/roles/reviewer.md` |
++| M | `docs/roles/web-designer.md` |
++| A | `editorial/AGENTS.md` |
++| A | `editorial/INDEX.md` |
++| A | `editorial/README.md` |
++| A | `editorial/acceptance.md` |
++| A | `editorial/adapters/chatgpt-work.md` |
++| A | `editorial/adapters/codex.md` |
++| A | `editorial/adapters/kilo.md` |
++| A | `editorial/data-contract.md` |
++| A | `editorial/evidence/agent-acceptance.json` |
++| A | `editorial/evidence/automated-checks.json` |
++| A | `editorial/evidence/bundle-ui.json` |
++| A | `editorial/policy.md` |
++| A | `editorial/registry.json` |
++| A | `editorial/site-release.md` |
++| A | `editorial/sources.json` |
++| A | `editorial/templates/analytics.md` |
++| A | `editorial/templates/audience.json` |
++| A | `editorial/templates/brief.md` |
++| A | `editorial/templates/positioning.json` |
++| A | `editorial/templates/publication.md` |
++| A | `editorial/templates/review.md` |
++| A | `editorial/templates/rubrics.json` |
++| A | `editorial/templates/session.md` |
++| A | `editorial/templates/voice.json` |
++| A | `editorial/templates/workspace.json` |
++| M | `package.json` |
++| A | `scripts/editorial.mjs` |
++| A | `scripts/editorial.test.mjs` |
++| A | `scripts/stage-public-site.mjs` |
+diff --git a/editorial/evidence/agent-acceptance.json b/editorial/evidence/agent-acceptance.json
+new file mode 100644
+index 0000000..fd233f5
+--- /dev/null
++++ b/editorial/evidence/agent-acceptance.json
+@@ -0,0 +1,63 @@
++{
++  "base": "647652c50f0cb5f3138a01de1cf3c5c67918975f",
++  "implementation_commit": "04e2169302e58ab022942e615692da169433b69a",
++  "safe_test_data": true,
++  "published": false,
++  "results": {
++    "new_session_instructions": {
++      "status": "PASS",
++      "evidence": "context_restore agent read canonical entrypoints from a fresh thread with no history"
++    },
++    "chief_editor_routing": {
++      "status": "PASS",
++      "evidence": "editorial_acceptance ran route expertise/draft/feedback; automated test 02"
++    },
++    "expertise_extraction": {
++      "status": "PASS",
++      "evidence": "one bounded author_reported fallback competence; source site-pages/hr-n8n-agent.html:157-164; SHA256 3476ffd62397b84054315709fd1d125beb8afd75b2f7d5549f4f682ba0fc9b09"
++    },
++    "draft_from_sources": {
++      "status": "PASS (private draft only)",
++      "evidence": "editorial_acceptance used canonical copywriter/humanizer/article-reviewer; draft status; disclosure unknown; voice unconfirmed; no publication approval"
++    },
++    "independent_reviewer_detects_unsupported_claim": {
++      "status": "PASS",
++      "evidence": "source_audit agent independently rejected synthetic uptime guarantee and unsupported 70-percent savings; source read; no rewrite"
++    },
++    "feedback_to_memory_proposal": {
++      "status": "PASS",
++      "evidence": "MEM-FALLBACK remains proposed, no owner decision or accepted rule"
++    },
++    "fresh_context_restore": {
++      "status": "PASS",
++      "evidence": "context_restore fresh thread restored SESSION-ACCEPTANCE/POST-FALLBACK, next_action, roles and limitations; 26 versions and two revisions matched"
++    },
++    "existing_site_harness": {
++      "status": "PASS (bounded static regression)",
++      "evidence": "canonical role bodies preserved; 621 static files hashed and links checked; bundle verify and 10 tests; lint CSS PASS",
++      "limits": "Legacy npm run build fails: pre-existing missing assets/scss/main.scss. Browser assertions NOT RUN; missing browser executable and download HTTP 403."
++    },
++    "private_material_not_in_public_artifact": {
++      "status": "PASS (GitHub export)",
++      "evidence": "fixed staging path; tracked allowlist, path/symlink/runtime-marker checks; exact manifest+hashes; injection rejection test; Pages points to dist/site",
++      "limits": "Other hosts unchanged per owner steering; no retrospective Git history cleanup."
++    },
++    "automatic_harness_checks": {
++      "status": "PASS",
++      "evidence": "15/15 node tests, harness check, YAML parse all 13 managed skill frontmatters, site checks, diff whitespace"
++    }
++  },
++  "implementation_review": {
++    "status": "No remaining blockers",
++    "fixed_findings": [
++      "YAML quoting",
++      "undefined draft hashing",
++      "title not bound to approval",
++      "memory decision/status mismatch",
++      "malformed nested shapes",
++      "overbroad public filename filter",
++      "timezone ordering"
++    ],
++    "final_delta_review": "Private model validation and context pointers reviewed; no blockers"
++  }
++}
+-- 
+2.56.1
+
