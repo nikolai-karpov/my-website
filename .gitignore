@@ -72,7 +72,6 @@ site-pages/case-studies/_draft-*.md
 site-pages/case-studies/_plan-*.md
 
 # Локальные рабочие директории инструментов и приватные заметки
-.kilo/
 networking/
 .DS_Store
 .playwright-mcp/-var-folders-s2-88z93yx96f1bwcvcr1wf7fpm0000gp-T-kilo-article-v2-desktop.png
